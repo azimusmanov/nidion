@@ -1,0 +1,46 @@
+// Sanity checks for src/data/prompts.ts. Run with: npm run test:match
+import { PROMPTS } from "../src/data/prompts.ts";
+import { matchAnswer, normalize } from "../src/lib/match.ts";
+
+let problems = 0;
+const warn = (msg: string) => {
+  problems++;
+  console.log("  ⚠ " + msg);
+};
+
+for (const p of PROMPTS) {
+  console.log(`\n${p.id}: ${p.question}`);
+  const seen = new Map<string, string>();
+  for (const a of p.answers) {
+    for (const form of [a.text, ...(a.aliases ?? [])]) {
+      const key = normalize(form);
+      const owner = seen.get(key);
+      if (owner && owner !== a.text) warn(`"${form}" is listed under both "${owner}" and "${a.text}"`);
+      seen.set(key, a.text);
+      // Every form should match back to its own answer, not a neighbor via typo tolerance.
+      const m = matchAnswer(form, p.answers);
+      if (m?.answer.text !== a.text) warn(`"${form}" matches "${m?.answer.text}" instead of "${a.text}"`);
+    }
+  }
+}
+
+// Quick spot checks of the fuzzy matcher.
+const spot: [string, string, string | null][] = [
+  ["concerts", "lolapalooza", "Lollapalooza"],
+  ["concerts", "  THE Lollapalooza!! ", "Lollapalooza"],
+  ["concerts", "North Coast 2026", "North Coast 2026"],
+  ["concerts", "skrilex", "Skrillex (the 9/11 Chicago show)"],
+  ["sayings", "coo-coo cooked", "Coo coo cooked"],
+  ["nicknames", "nidda", "Nidda"],
+  ["nicknames", "nidh", "Nidhi"],
+  ["nicknames", "bob", null],
+];
+console.log("\nspot checks");
+for (const [id, guess, expected] of spot) {
+  const p = PROMPTS.find((x) => x.id === id)!;
+  const got = matchAnswer(guess, p.answers)?.answer.text ?? null;
+  if (got !== expected) warn(`"${guess}" → ${got} (expected ${expected})`);
+}
+
+console.log(problems ? `\n${problems} problem(s)` : "\nall good ✓");
+process.exit(problems ? 1 : 0);

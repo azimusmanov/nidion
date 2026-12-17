@@ -1,0 +1,734 @@
+"use client";
+
+// The whole world is one low-res canvas (3–4 CSS px per pixel) scaled up with hard edges.
+// From top to bottom: dusk sky, Kellogg Global Hub on the Lakefill, the lagoon, then
+// a long dive down to the lakebed. The camera follows the goose as depth increases.
+
+import { useEffect, useRef } from "react";
+import { CRAYFISH, GOLDEN_GOOSE, GOOSE, PERCH, SMALL_FISH, STURGEON, spriteSize, type Sprite } from "@/lib/sprites";
+
+export type ScenePhase = "intro" | "playing" | "reveal" | "done";
+
+interface Props {
+  phase: ScenePhase;
+  /** Current total depth in meters (the goose sinks toward this). */
+  depth: number;
+  maxDepth: number;
+  /** Changes id to fire a ring burst around the goose. */
+  pulse: { id: number; color: string } | null;
+}
+
+/** World pixels per meter of depth. */
+const PX_PER_M = 0.5;
+const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
+
+// ─── color helpers ──────────────────────────────────────────
+
+type RGB = [number, number, number];
+const hexRgb = (c: string): RGB => {
+  const n = parseInt(c.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const pack = ([r, g, b]: RGB) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+
+/** Sample a gradient into n flat color bands (dithered between at draw time). */
+function bands(stops: [number, string][], n: number): Uint32Array {
+  const out = new Uint32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1);
+    let k = 0;
+    while (k < stops.length - 2 && t > stops[k + 1][0]) k++;
+    const [t0, c0] = stops[k];
+    const [t1, c1] = stops[k + 1];
+    const f = Math.min(1, Math.max(0, (t - t0) / (t1 - t0 || 1)));
+    const a = hexRgb(c0);
+    const b = hexRgb(c1);
+    out[i] = pack([0, 1, 2].map((j) => Math.round(a[j] + (b[j] - a[j]) * f)) as RGB);
+  }
+  return out;
+}
+
+const SKY = bands(
+  [
+    [0, "#4f417f"],
+    [0.3, "#8a76c2"],
+    [0.55, "#c99cd0"],
+    [0.8, "#f0b7c4"],
+    [1, "#f9d6c4"],
+  ],
+  14,
+);
+const WATER = bands(
+  [
+    [0, "#9d8cc0"],
+    [0.003, "#4f6f9f"],
+    [0.012, "#2f5a88"],
+    [0.07, "#1f4672"],
+    [0.25, "#163659"],
+    [0.5, "#0e2444"],
+    [0.75, "#09172f"],
+    [1, "#050b1a"],
+  ],
+  56,
+);
+const SAND = bands(
+  [
+    [0, "#4a4232"],
+    [1, "#1c1914"],
+  ],
+  6,
+);
+
+function mulberry32(seed: number) {
+  return () => {
+    seed |= 0;
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const hash = (x: number, y: number) => {
+  const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+  return s - Math.floor(s);
+};
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+// ─── sprite → canvas cache ──────────────────────────────────
+
+const spriteCache = new WeakMap<Sprite, Map<string, HTMLCanvasElement>>();
+function spriteCanvas(s: Sprite, flip = false, tint?: string): HTMLCanvasElement {
+  let m = spriteCache.get(s);
+  if (!m) spriteCache.set(s, (m = new Map()));
+  const key = `${flip}|${tint ?? ""}`;
+  let c = m.get(key);
+  if (c) return c;
+  const { w, h } = spriteSize(s);
+  c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  s.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const col = s.colors[row[x]];
+      if (row[x] === "." || !col) continue;
+      g.fillStyle = tint ?? col;
+      g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
+    }
+  });
+  m.set(key, c);
+  return c;
+}
+
+// ─── Kellogg Global Hub (pre-rendered once per resize) ──────
+
+function renderBuilding(bw: number, bh: number): HTMLCanvasElement {
+  const c = document.createElement("canvas");
+  c.width = bw;
+  c.height = bh;
+  const g = c.getContext("2d")!;
+  const set = (x: number, y: number, col: string) => {
+    g.fillStyle = col;
+    g.fillRect(x, y, 1, 1);
+  };
+  const R = (x: number, y: number, w: number, h: number, col: string) => {
+    g.fillStyle = col;
+    g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  };
+  const GLASS = ["#1d3a5f", "#2c5a88", "#4a80ae", "#7fa9d0", "#b9c3e4", "#dccfe9"];
+  const WARM = "#ffd27a";
+  const WARM2 = "#f0a95a";
+  const SLAB = "#e6ecf3";
+
+  const podH = Math.max(7, Math.round(bh * 0.15));
+  const podTop = bh - podH;
+
+  // Left wing: long, flat, gridded glass box with lit offices.
+  const wingW = Math.round(bw * 0.42);
+  const wingTop = Math.round(bh * 0.4);
+  R(0, wingTop - 1, wingW, 1, "#dfe5ee");
+  R(wingW * 0.12, wingTop - 3, 6, 2, "#a7b1c3");
+  R(wingW * 0.5, wingTop - 4, 4, 3, "#97a2b6");
+  for (let y = wingTop; y < bh; y++) {
+    const k = (y - wingTop) % 3;
+    const fy = (y - wingTop) / (bh - wingTop);
+    for (let x = 0; x < wingW; x++) {
+      let col: string;
+      if (y >= bh - 3) col = hash(x, 3) < 0.6 ? WARM : "#2a3c5c";
+      else if (k === 0) col = (Math.floor((y - wingTop) / 3) % 3 === 0) ? "#c9d2e0" : "#1a2a45";
+      else if (x % 3 === 0) col = "#22365a";
+      else if (hash(Math.floor(x / 3), Math.floor((y - wingTop) / 3)) < 0.16) col = k === 2 ? WARM2 : WARM;
+      else {
+        // sky reflection on the glass, dithered from lavender (top) to deep blue
+        const v = (1 - fy) * 3 + ((x + y * 2) % 37 < 3 ? 1 : 0);
+        const idx = clamp(Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] - 0.5), 0, 3);
+        col = ["#27456f", "#365c8c", "#5578a8", "#8f8fc0"][idx];
+      }
+      set(x, y, col);
+    }
+  }
+
+  // Hub: glass podium + three stacked, rounded glass pods with white floor bands.
+  const x0 = wingW - 3;
+  const hubW = bw - x0;
+  for (let y = podTop; y < bh; y++) {
+    for (let x = x0; x < bw; x++) {
+      let col: string;
+      if (y === podTop) col = SLAB;
+      else if (y === podTop + 1) col = "#7f8ba2";
+      else if (y === bh - 1) col = "#101a2c";
+      else if ((x - x0) % 3 === 0) col = "#15223a";
+      else col = hash(x, 1) < 0.55 ? (y % 2 ? WARM : WARM2) : "#22365a";
+      set(x, y, col);
+    }
+  }
+
+  const span = podTop - 10;
+  const pods = [
+    { x: x0 + 1, w: Math.round(hubW * 0.4), top: 10 + Math.round(span * 0.32) },
+    { x: x0 + Math.round(hubW * 0.58), w: hubW - Math.round(hubW * 0.58) - 1, top: 10 + Math.round(span * 0.22) },
+    { x: x0 + Math.round(hubW * 0.26), w: Math.round(hubW * 0.42), top: 10 + Math.round(span * 0.02) },
+  ];
+  for (const { x, w, top } of pods) {
+    const h = podTop - top;
+    for (let yy = 0; yy < h; yy++) {
+      for (let xx = 0; xx < w; xx++) {
+        if ((yy === 0 && (xx < 2 || xx >= w - 2)) || (yy === 1 && (xx < 1 || xx >= w - 1))) continue;
+        const px = x + xx;
+        const py = top + yy;
+        if (yy % 6 === 5) {
+          set(px, py, SLAB);
+          continue;
+        }
+        const fx = xx / (w - 1);
+        const fy = yy / h;
+        let v = (1 - fy) * 4.4 + 0.4;
+        if (fx < 0.1) v -= 1.5;
+        else if (fx < 0.2) v -= 0.6;
+        else if (fx > 0.92) v += 0.8;
+        if (xx % 3 === 2) v -= 0.8;
+        if ((px + py * 2) % 31 < 2) v += 1.3;
+        const idx = clamp(Math.floor(v + BAYER[(py & 3) * 4 + (px & 3)] - 0.5), 0, GLASS.length - 1);
+        let col = GLASS[idx];
+        if (fy > 0.45 && yy % 6 !== 4 && hash(px, py) < 0.08) col = WARM;
+        set(px, py, col);
+      }
+    }
+    for (let yy = 5; yy < h; yy += 6) {
+      set(x - 1, top + yy, SLAB);
+      set(x + w, top + yy, SLAB);
+    }
+    // overhanging roof canopy
+    R(x - 2, top - 2, w + 4, 1, "#f4f6fa");
+    R(x - 2, top - 1, w + 4, 1, "#a6b1c4");
+  }
+  const front = pods[2];
+  R(front.x + front.w * 0.2, front.top - 6, front.w * 0.5, 4, "#d5dbe5");
+  R(front.x + front.w * 0.2, front.top - 3, front.w * 0.5, 1, "#a9b3c4");
+  R(front.x + front.w * 0.74, front.top - 10, 1, 8, "#cfd6e0");
+  R(front.x + front.w * 0.74 + 2, front.top - 9, 1, 7, "#bfc7d3");
+  const p1 = pods[1];
+  for (let i = 0; i < 3; i++) R(p1.x + 3 + i * 4, p1.top - 4, 2, 2, "#b8c1cf");
+  return c;
+}
+
+// ─── component ──────────────────────────────────────────────
+
+interface Cloud {
+  c: HTMLCanvasElement;
+  w: number;
+  x: number;
+  y: number;
+  speed: number;
+}
+interface Mover {
+  sprite: Sprite;
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  speed: number;
+  alpha: number;
+}
+
+export default function Scene(props: Props) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rulerRef = useRef<HTMLDivElement>(null);
+  const propsRef = useRef(props);
+  propsRef.current = props;
+
+  useEffect(() => {
+    const canvas = canvasRef.current!;
+    const ctx = canvas.getContext("2d")!;
+    const ruler = rulerRef.current!;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    let W = 0,
+      H = 0,
+      PX = 3,
+      SURF = 0,
+      BED = 0;
+    let img!: ImageData;
+    let buf!: Uint32Array;
+    let building!: HTMLCanvasElement;
+    let bx = 0,
+      bw = 0,
+      bh = 0;
+    let trees = new Int16Array(0);
+    let lamps: number[] = [];
+    let clouds: Cloud[] = [];
+    let stars: { x: number; y: number; ph: number }[] = [];
+    let snow: { x: number; y: number; s: number; ph: number }[] = [];
+    let fish: Mover[] = [];
+    let creatures: Mover[] = [];
+    let grass: { x: number; h: number; ph: number }[] = [];
+    let rocks: { x: number; w: number; h: number }[] = [];
+    const bubbles: { x: number; y: number; vy: number; ph: number; big: boolean }[] = [];
+    const drops: { x: number; y: number; vx: number; vy: number }[] = [];
+    const rings: { r: number; life: number; color: string }[] = [];
+
+    const gs = spriteSize(GOOSE);
+    const wy = (m: number) => SURF + 16 + m * PX_PER_M;
+    let camY = 0;
+    let gooseY = 0;
+    let initialized = false;
+
+    function makeCloud(r: () => number): Cloud {
+      const w = 18 + Math.floor(r() * 28);
+      const h = 7 + Math.floor(r() * 4);
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d")!;
+      const blobs = Array.from({ length: 3 + Math.floor(r() * 3) }, () => {
+        const rad = 2 + r() * (h - 3);
+        return { cx: 3 + r() * (w - 6), cy: h - rad * 0.7, rad };
+      });
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) {
+          if (!blobs.some((b) => (x - b.cx) ** 2 + ((y - b.cy) * 1.5) ** 2 <= b.rad * b.rad)) continue;
+          const fy = y / h;
+          g.fillStyle = fy > 0.8 ? "#b99bd0" : fy > 0.55 ? "#e8bfd6" : "#fde7ee";
+          g.fillRect(x, y, 1, 1);
+        }
+      return { c, w, x: r() * W, y: Math.round(SURF * (0.08 + r() * 0.42)), speed: 0.6 + r() * 1.4 };
+    }
+
+    function layout() {
+      const cw = window.innerWidth;
+      const ch = window.innerHeight;
+      PX = cw < 560 ? 3 : 4;
+      W = Math.ceil(cw / PX);
+      H = Math.ceil(ch / PX);
+      canvas.width = W;
+      canvas.height = H;
+      canvas.style.width = `${W * PX}px`;
+      canvas.style.height = `${H * PX}px`;
+      img = ctx.createImageData(W, H);
+      buf = new Uint32Array(img.data.buffer);
+
+      SURF = Math.round(H * 0.6);
+      const maxDepth = propsRef.current.maxDepth;
+      BED = Math.round(wy(maxDepth) + 36);
+      bw = clamp(Math.round(W * 0.9), 110, 290);
+      bh = clamp(Math.round(bw * 0.36), 46, Math.min(84, Math.round(H * 0.32)));
+      bx = Math.round((W - bw) / 2 + W * 0.03);
+      building = renderBuilding(bw, bh);
+
+      const r = mulberry32(7);
+      const n1 = r() * 10;
+      trees = new Int16Array(W);
+      for (let x = 0; x < W; x++)
+        trees[x] = Math.round(5 + 3 * Math.sin(x * 0.21 + n1) + 2 * Math.sin(x * 0.57 + n1 * 2) + r() * 1.5);
+      lamps = [];
+      for (let x = 5; x < W; x += 13 + Math.floor(r() * 7)) lamps.push(x);
+      clouds = Array.from({ length: Math.ceil(W / 70) + 2 }, () => makeCloud(r));
+      stars = Array.from({ length: 18 }, () => ({ x: r() * W, y: r() * SURF * 0.3, ph: r() * 6 }));
+
+      const depthSpan = BED - SURF;
+      snow = Array.from({ length: Math.round((W * depthSpan) / 650) }, () => ({
+        x: r() * W,
+        y: SURF + 6 + r() * depthSpan,
+        s: 0.5 + r() * 1.5,
+        ph: r() * 6,
+      }));
+      fish = Array.from({ length: 18 }, () => ({
+        sprite: SMALL_FISH,
+        x: r() * W,
+        y: SURF + 10 + r() * (depthSpan - 30),
+        dir: r() < 0.5 ? 1 : -1,
+        speed: 4 + r() * 8,
+        alpha: 0.5,
+      }));
+      const mv = (sprite: Sprite, m: number, speed: number, alpha: number): Mover => ({
+        sprite,
+        x: r() * W,
+        y: wy(m),
+        dir: r() < 0.5 ? 1 : -1,
+        speed,
+        alpha,
+      });
+      creatures = [
+        mv(PERCH, 90, 6, 0.8),
+        mv(PERCH, 110, 7, 0.8),
+        mv(PERCH, 420, 5, 0.7),
+        mv(CRAYFISH, 900, 3, 0.6),
+        mv(STURGEON, 1350, 4, 0.55),
+        mv(STURGEON, 2050, 3, 0.5),
+        { sprite: CRAYFISH, x: W * 0.7, y: BED - spriteSize(CRAYFISH).h + 1, dir: -1, speed: 2, alpha: 0.9 },
+      ];
+      grass = Array.from({ length: Math.round(W / 6) }, () => ({ x: Math.floor(r() * W), h: 6 + Math.floor(r() * 18), ph: r() * 6 }));
+      rocks = Array.from({ length: Math.round(W / 14) }, () => ({ x: Math.floor(r() * W), w: 4 + Math.floor(r() * 9), h: 2 + Math.floor(r() * 4) }));
+
+      const step = 100;
+      let html = `<span style="top:${wy(0) * PX}px">0m</span>`;
+      for (let m = step; m <= maxDepth; m += step) html += `<span style="top:${wy(m) * PX}px">${m}m</span>`;
+      ruler.innerHTML = html;
+      ruler.style.right = `${6 * PX}px`;
+
+      if (!initialized) {
+        gooseY = SURF - gs.h + 6;
+        initialized = true;
+      }
+    }
+
+    function splash(x: number) {
+      for (let i = 0; i < 16; i++) drops.push({ x, y: SURF - 1, vx: (Math.random() - 0.5) * 50, vy: -30 - Math.random() * 40 });
+    }
+
+    function disc(cx: number, cy: number, rad: number, style: string) {
+      ctx.fillStyle = style;
+      for (let dy = -rad; dy <= rad; dy++) {
+        const half = Math.round(Math.sqrt(rad * rad - dy * dy));
+        ctx.fillRect(Math.round(cx - half), Math.round(cy + dy), half * 2 + 1, 1);
+      }
+    }
+
+    window.addEventListener("resize", layout);
+    layout();
+
+    let lastPhase = propsRef.current.phase;
+    let lastPulse = -1;
+    let raf = 0;
+    let last = performance.now();
+    let t = 0;
+    let bubbleTimer = 0;
+
+    function frame(now: number) {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      t += reduceMotion ? dt * 0.25 : dt;
+      const p = propsRef.current;
+      const gx = Math.max(4, Math.round(W * 0.16));
+
+      if (p.phase !== lastPhase) {
+        if (lastPhase === "intro") splash(gx + gs.w / 2);
+        lastPhase = p.phase;
+      }
+      if (p.pulse && p.pulse.id !== lastPulse) {
+        lastPulse = p.pulse.id;
+        rings.push({ r: 2, life: 1, color: p.pulse.color });
+      }
+
+      // ── motion
+      const floating = p.phase === "intro";
+      const targetGY = floating ? SURF - gs.h + 6 : wy(p.depth);
+      gooseY += (targetGY - gooseY) * (1 - Math.exp(-dt * (floating ? 4 : 1.6)));
+      const camTarget = floating ? 0 : clamp(gooseY - H * 0.7, 0, BED + 26 - H);
+      camY += (camTarget - camY) * (1 - Math.exp(-dt * 2.2));
+      const cy = Math.max(0, Math.round(camY));
+      const sy = (y: number) => Math.round(y - cy);
+      const visible = (y: number, pad = 40) => y - cy > -pad && y - cy < H + pad;
+
+      // ── background gradient (dithered, per pixel)
+      for (let row = 0; row < H; row++) {
+        const y = cy + row;
+        let pal: Uint32Array, tt: number;
+        if (y < SURF) (pal = SKY), (tt = y / SURF);
+        else if (y < BED) (pal = WATER), (tt = (y - SURF) / (BED - SURF));
+        else (pal = SAND), (tt = Math.min(1, (y - BED) / 24));
+        const n = pal.length - 1;
+        const base = tt * n;
+        const bo = (y & 3) * 4;
+        const off = row * W;
+        for (let x = 0; x < W; x++) {
+          const idx = Math.floor(base + BAYER[bo + (x & 3)]);
+          buf[off + x] = pal[idx < 0 ? 0 : idx > n ? n : idx];
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+
+      // ── above water
+      if (cy < SURF + 4) {
+        for (const s of stars) {
+          ctx.fillStyle = `rgba(255,248,255,${0.35 + 0.35 * Math.sin(t * 1.7 + s.ph)})`;
+          ctx.fillRect(Math.round(s.x), sy(s.y), 1, 1);
+        }
+        // low sun behind the trees
+        const sunX = Math.round(W * 0.83);
+        const sunY = SURF - 8;
+        disc(sunX, sy(sunY), 13, "rgba(255,214,190,0.18)");
+        disc(sunX, sy(sunY), 10, "rgba(255,226,200,0.25)");
+        disc(sunX, sy(sunY), 7, "#fff0d6");
+        for (const c of clouds) {
+          const span = W + c.w * 2;
+          const x = (((c.x + t * c.speed) % span) + span) % span - c.w;
+          ctx.drawImage(c.c, Math.round(x), sy(c.y));
+        }
+        // a couple of birds
+        ctx.fillStyle = "#3d3358";
+        for (let i = 0; i < 2; i++) {
+          const span = W + 20;
+          const x = Math.round((((t * (5 + i * 2) + i * 70) % span) + span) % span) - 10;
+          const y = sy(SURF * (0.25 + i * 0.08) + Math.sin(t * 0.8 + i) * 3);
+          const up = Math.floor(t * 4 + i) % 2 === 0;
+          ctx.fillRect(x, y + (up ? 0 : 1), 1, 1);
+          ctx.fillRect(x + 1, y + 1, 1, 1);
+          ctx.fillRect(x + 2, y + (up ? 0 : 1), 1, 1);
+        }
+        // university tower peeking out on wide screens
+        if (bx > 14) {
+          const tx = bx - 10;
+          const base = SURF - 4;
+          ctx.fillStyle = "#5a4c7c";
+          ctx.fillRect(tx, sy(base - 18), 6, 18);
+          ctx.fillRect(tx + 1, sy(base - 21), 4, 3);
+          ctx.fillRect(tx + 2, sy(base - 24), 2, 3);
+          ctx.fillRect(tx - 1, sy(base - 20), 1, 3);
+          ctx.fillRect(tx + 6, sy(base - 20), 1, 3);
+          ctx.fillStyle = "#ffd27a";
+          ctx.fillRect(tx + 2, sy(base - 13), 2, 2);
+        }
+        // tree line
+        for (let x = 0; x < W; x++) {
+          const h = trees[x];
+          ctx.fillStyle = "#3f3a5c";
+          ctx.fillRect(x, sy(SURF - 4 - h), 1, h);
+          ctx.fillStyle = "#544c76";
+          ctx.fillRect(x, sy(SURF - 4 - h), 1, 1);
+        }
+        ctx.drawImage(building, bx, sy(SURF - 4 - bh));
+        // shore: grass, lakefill path, bank
+        const shore: [number, string][] = [
+          [4, "#5d7c40"],
+          [3, "#b3a894"],
+          [2, "#4e6c36"],
+          [1, "#2f4a2a"],
+        ];
+        for (const [o, col] of shore) {
+          ctx.fillStyle = col;
+          ctx.fillRect(0, sy(SURF - o), W, 1);
+        }
+        for (const lx of lamps) {
+          ctx.fillStyle = "#2a2638";
+          ctx.fillRect(lx, sy(SURF - 9), 1, 5);
+          ctx.fillStyle = "rgba(255,220,150,0.3)";
+          ctx.fillRect(lx - 1, sy(SURF - 11), 3, 3);
+          ctx.fillStyle = "#ffe3a1";
+          ctx.fillRect(lx, sy(SURF - 10), 1, 1);
+        }
+      }
+
+      // ── water surface: reflections, shimmer, light rays
+      if (visible(SURF, 200)) {
+        const reflH = Math.round(bh * 0.75);
+        for (let r = 0; r < reflH; r++) {
+          if ((r + Math.floor(t * 4)) % 5 === 4) continue;
+          const src = bh - 1 - Math.round(r * 1.15);
+          if (src < 0) break;
+          const off = Math.round(Math.sin(r * 0.55 + t * 2) * (0.5 + r * 0.04));
+          ctx.globalAlpha = 0.26 * (1 - r / reflH);
+          ctx.drawImage(building, 0, src, bw, 1, bx + off, sy(SURF + r), bw, 1);
+        }
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = "#2a2647";
+        for (let x = 0; x < W; x++) {
+          const off = Math.round(Math.sin(x * 0.3 + t) * 0.5);
+          ctx.fillRect(x + off, sy(SURF), 1, Math.round(trees[x] * 0.7));
+        }
+        ctx.globalAlpha = 1;
+        for (const lx of lamps) {
+          for (let k = 0; k < 9; k++) {
+            if (hash(lx, k + Math.floor(t * 4)) < 0.45) continue;
+            ctx.fillStyle = `rgba(255,217,138,${0.7 - k * 0.07})`;
+            ctx.fillRect(lx + Math.round(Math.sin(t * 3 + k)), sy(SURF + 2 + k * 2), 1, 1);
+          }
+        }
+        ctx.fillStyle = "rgba(230,240,255,0.75)";
+        for (let x = 0; x < W; x++) {
+          if ((Math.floor(x + t * 6) % 13) < 8 && hash(x, 5) > 0.2) ctx.fillRect(x, sy(SURF), 1, 1);
+        }
+        for (let i = 0; i < 14; i++) {
+          const x = Math.floor(hash(i, Math.floor(t * 1.5)) * W);
+          const y = SURF + 2 + Math.floor(hash(i, 9) * 14);
+          ctx.fillStyle = "rgba(240,220,255,0.6)";
+          ctx.fillRect(x, sy(y), 2 + (i % 3), 1);
+        }
+        // light shafts
+        for (let k = 0; k < 5; k++) {
+          const L = 140;
+          const x0 = (W / 5) * k + Math.sin(t * 0.25 + k * 1.7) * 6;
+          for (let d = 0; d < L; d += 1) {
+            const y = SURF + 4 + d;
+            if (!visible(y, 0)) continue;
+            ctx.fillStyle = `rgba(200,225,255,${0.07 * (1 - d / L)})`;
+            ctx.fillRect(Math.round(x0 + d * 0.35), sy(y), 3 + Math.floor(d / 30), 1);
+          }
+        }
+      }
+
+      // ── marine snow + background fish + creatures
+      for (const s of snow) {
+        s.y += s.s * dt * 2;
+        if (s.y > BED) s.y = SURF + 6;
+        if (!visible(s.y, 0)) continue;
+        const x = (s.x + Math.sin(t * 0.6 + s.ph) * 2 + W) % W;
+        ctx.fillStyle = `rgba(185,210,235,${0.25 + 0.3 * ((s.ph * 10) % 1)})`;
+        ctx.fillRect(Math.round(x), sy(s.y), 1, 1);
+      }
+      for (const f of [...fish, ...creatures]) {
+        const { w, h } = spriteSize(f.sprite);
+        f.x += f.dir * f.speed * dt;
+        if (f.x > W + w) f.x = -w;
+        if (f.x < -w) f.x = W + w;
+        if (!visible(f.y)) continue;
+        const isSilhouette = f.sprite === SMALL_FISH;
+        // creatures sprites face right; the silhouette faces left
+        const flip = isSilhouette ? f.dir === 1 : f.dir === -1;
+        const c = spriteCanvas(f.sprite, flip, isSilhouette ? "#040a18" : undefined);
+        ctx.globalAlpha = f.alpha;
+        ctx.drawImage(c, Math.round(f.x), sy(f.y + Math.sin(t + f.x * 0.05) * 1.5 - h / 2));
+      }
+      ctx.globalAlpha = 1;
+
+      // ── lakebed
+      if (visible(BED, 60)) {
+        for (const g of grass) {
+          for (let i = 0; i < g.h; i++) {
+            const sway = Math.round(Math.sin(t * 1.2 + g.ph + i * 0.15) * (i / g.h) * 3);
+            ctx.fillStyle = i > g.h * 0.6 ? "#2f6a4f" : "#1f4a3a";
+            ctx.fillRect(g.x + sway, sy(BED - i), 1, 1);
+          }
+        }
+        // shipwreck
+        const sx = Math.round(W * 0.52);
+        for (let i = 0; i < 8; i++) {
+          const w = 36 - i * 3;
+          ctx.fillStyle = i % 2 ? "#2a2230" : "#3a2f3c";
+          ctx.fillRect(sx + Math.round(i * 1.5), sy(BED - 7 + i), w, 1);
+        }
+        ctx.fillStyle = "#2a2230";
+        ctx.fillRect(sx + 18, sy(BED - 11), 8, 4);
+        for (let k = 0; k < 15; k++) ctx.fillRect(sx + 10 + Math.round(k * 0.45), sy(BED - 8 - k), 1, 1);
+        ctx.fillStyle = "#4b6a7a";
+        for (let k = 0; k < 4; k++) ctx.fillRect(sx + 6 + k * 6, sy(BED - 5), 1, 1);
+        // golden goose resting on the bottom
+        const gg = spriteSize(GOLDEN_GOOSE);
+        const ggx = Math.round(W * 0.24);
+        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 14 + Math.round(Math.sin(t * 2) * 2), "rgba(255,212,92,0.10)");
+        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 9, "rgba(255,212,92,0.12)");
+        ctx.drawImage(spriteCanvas(GOLDEN_GOOSE), ggx, sy(BED - gg.h + 1));
+        ctx.fillStyle = "#15171f";
+        for (const rk of rocks) disc(rk.x, sy(BED + 1), Math.max(2, Math.round(rk.w / 3)), "#171922");
+      }
+
+      // ── goose
+      const under = gooseY > SURF;
+      const bob = floating ? Math.round(Math.sin(t * 2.2)) : Math.round(Math.sin(t * 1.5) * 1.5);
+      const gyTop = Math.round(gooseY) + bob;
+      const gxDraw = gx + (floating ? 0 : Math.round(Math.sin(t * 0.7) * 2));
+      if (under) {
+        const depthGlow = Math.min(1, (gooseY - SURF) / 300);
+        disc(gxDraw + gs.w / 2, sy(gyTop + gs.h / 2), 16, `rgba(255,220,160,${0.03 + 0.06 * depthGlow})`);
+        disc(gxDraw + gs.w / 2, sy(gyTop + gs.h / 2), 11, `rgba(255,220,160,${0.04 + 0.07 * depthGlow})`);
+        bubbleTimer += dt;
+        if (bubbleTimer > 0.45) {
+          bubbleTimer = 0;
+          bubbles.push({ x: gxDraw + gs.w - 3, y: gyTop + 1, vy: -10 - Math.random() * 10, ph: Math.random() * 6, big: Math.random() < 0.3 });
+        }
+      }
+      ctx.drawImage(spriteCanvas(GOOSE), gxDraw, sy(gyTop));
+
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        b.y += b.vy * dt;
+        if (b.y < SURF + 1 || b.y < cy - 10) {
+          bubbles.splice(i, 1);
+          continue;
+        }
+        const x = Math.round(b.x + Math.sin(t * 3 + b.ph) * 1.5);
+        ctx.fillStyle = "rgba(210,235,255,0.75)";
+        if (b.big) {
+          ctx.fillRect(x, sy(b.y) - 1, 1, 1);
+          ctx.fillRect(x - 1, sy(b.y), 1, 1);
+          ctx.fillRect(x + 1, sy(b.y), 1, 1);
+          ctx.fillRect(x, sy(b.y) + 1, 1, 1);
+        } else ctx.fillRect(x, sy(b.y), 1, 1);
+      }
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.vy += 140 * dt;
+        d.x += d.vx * dt;
+        d.y += d.vy * dt;
+        if (d.vy > 0 && d.y > SURF) {
+          drops.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = "#eaf4ff";
+        ctx.fillRect(Math.round(d.x), sy(d.y), 1, 1);
+      }
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += dt * 34;
+        rg.life -= dt * 0.9;
+        if (rg.life <= 0) {
+          rings.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = rg.life;
+        ctx.fillStyle = rg.color;
+        const cxr = gxDraw + gs.w / 2;
+        const cyr = sy(gyTop + gs.h / 2);
+        const steps = Math.ceil(rg.r * 6);
+        for (let k = 0; k < steps; k++) {
+          const a = (k / steps) * Math.PI * 2;
+          ctx.fillRect(Math.round(cxr + Math.cos(a) * rg.r), Math.round(cyr + Math.sin(a) * rg.r), 1, 1);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // ── depth ruler ticks + goose marker
+      ctx.fillStyle = "rgba(220,230,255,0.4)";
+      for (let m = 0; m <= p.maxDepth; m += 50) {
+        const y = wy(m);
+        if (!visible(y, 2)) continue;
+        const major = m % 100 === 0;
+        ctx.fillRect(W - (major ? 5 : 3), sy(y), major ? 5 : 3, 1);
+      }
+      if (under) {
+        const my = sy(gyTop + gs.h / 2);
+        ctx.fillStyle = "#ffd27a";
+        ctx.fillRect(W - 8, my - 1, 1, 3);
+        ctx.fillRect(W - 7, my, 1, 1);
+        ctx.fillRect(W - 6, my, 6, 1);
+      }
+      ruler.style.transform = `translateY(${-cy * PX}px)`;
+
+      raf = requestAnimationFrame(frame);
+    }
+    raf = requestAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", layout);
+    };
+  }, []);
+
+  return (
+    <div className="scene" aria-hidden>
+      <canvas ref={canvasRef} className="scene-canvas" />
+      <div className="ruler-wrap">
+        <div ref={rulerRef} className="ruler" />
+      </div>
+      <div className="crt" />
+    </div>
+  );
+}

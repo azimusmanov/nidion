@@ -1,5 +1,5 @@
 // Sanity checks for src/data/prompts.ts. Run with: npm run test:match
-import { PROMPTS } from "../src/data/prompts.ts";
+import { DATA_NOTES, PROMPTS } from "../src/data/prompts.ts";
 import { matchAnswer, normalize } from "../src/lib/match.ts";
 
 let problems = 0;
@@ -34,12 +34,25 @@ const spot: [string, string, string | null][] = [
   ["nicknames", "nidda", "Nidda"],
   ["nicknames", "nidh", "Nidhi"],
   ["nicknames", "bob", null],
+  ["spam", "nathan", "Nathan Miller"],
+  ["spam", "henry", "Henry"],
+  ["spam", "brick", "Nathan R"],
+  ["spam", "christian", "Christian Edwards"],
+  ["spam", "ethan", "Ethan Weingust"],
+  ["spam", "jonah k", "Jonah Kim"],
+  ["spam", "ragu", "Ragu"],
+  ["spam", "Ben OShaughnessy", "Ben O'Shaughnessy"],
 ];
 console.log("\nspot checks");
 for (const [id, guess, expected] of spot) {
   const p = PROMPTS.find((x) => x.id === id)!;
   const got = matchAnswer(guess, p.answers)?.answer.text ?? null;
   if (got !== expected) warn(`"${guess}" → ${got} (expected ${expected})`);
+}
+
+if (DATA_NOTES.length) {
+  console.log("\nnotes (not errors)");
+  for (const n of DATA_NOTES) console.log("  · " + n);
 }
 
 console.log(problems ? `\n${problems} problem(s)` : "\nall good ✓");

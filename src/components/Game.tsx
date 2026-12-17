@@ -1,54 +1,85 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GAME, MISS_EMOJI, PROMPTS, TIERS, type Answer } from "@/data/prompts";
+import { GAME, MISS_EMOJI, PROMPTS, TIERS, type Answer, type Tier } from "@/data/prompts";
 import { matchAnswer } from "@/lib/match";
-import Ocean from "./Ocean";
+import { MISS_LOOK, TIER_LOOK, rankFor } from "@/lib/theme";
+import { spriteSize, type Sprite } from "@/lib/sprites";
+import PixelSprite from "./PixelSprite";
+import Scene from "./Scene";
 
 type Phase = "intro" | "playing" | "reveal" | "done";
 
 interface RoundResult {
+  /** The matched guess, or the last wrong guess if time ran out. */
   input: string;
   answer: Answer | null;
   points: number;
-  timedOut: boolean;
+  /** Wrong guesses made before matching / running out. */
+  misses: number;
 }
 
 const TOTAL_MS = GAME.secondsPerPrompt * 1000;
-const MAX_DEPTH = PROMPTS.length * Math.max(...Object.values(TIERS).map((t) => t.points));
-const TIER_ORDER = ["legendary", "rare", "uncommon", "common"] as const;
+/** Best possible total: the rarest answer on every question. */
+const MAX_DEPTH = PROMPTS.reduce((sum, p) => sum + Math.max(...p.answers.map((a) => TIERS[a.tier].points)), 0);
+const TIER_ORDER: Tier[] = ["nidion", "legendary", "rare", "uncommon", "common"];
+const fmt = (n: number) => n.toLocaleString("en-US");
 
 export default function Game() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
   const [input, setInput] = useState("");
+  const [feedback, setFeedback] = useState<string | null>(null);
   const [msLeft, setMsLeft] = useState(TOTAL_MS);
-  const lockRef = useRef(false); // prevents double-submit (Enter + timer firing together)
+  const lockRef = useRef(false); // prevents double-finish (Enter + timer firing together)
+  const missesRef = useRef(0);
+  const lastGuessRef = useRef("");
   const inputRef = useRef<HTMLInputElement>(null);
+  useKeyboardInset();
 
   const depth = results.reduce((sum, r) => sum + r.points, 0);
+  const shownDepth = useTweened(depth);
   const prompt = PROMPTS[index];
   const last = results[results.length - 1];
+  const found = results.filter((r) => r.answer).length;
 
-  const submit = useCallback(
-    (text: string, timedOut: boolean) => {
-      if (lockRef.current) return;
-      lockRef.current = true;
-      const answer = timedOut ? null : (matchAnswer(text, PROMPTS[index].answers)?.answer ?? null);
-      setResults((r) => [
-        ...r,
-        { input: text.trim(), answer, points: answer ? TIERS[answer.tier].points : 0, timedOut },
-      ]);
-      setPhase("reveal");
-    },
-    [index],
-  );
+  const finish = useCallback((text: string, answer: Answer | null) => {
+    if (lockRef.current) return;
+    lockRef.current = true;
+    setResults((r) => [
+      ...r,
+      { input: text.trim(), answer, points: answer ? TIERS[answer.tier].points : 0, misses: missesRef.current },
+    ]);
+    setPhase("reveal");
+  }, []);
 
-  // Countdown for the current prompt.
+  /** Wrong guesses don't end the round: show "no match" and let them keep trying until time's up. */
+  function guess(text: string) {
+    if (lockRef.current || !text.trim()) return;
+    const match = matchAnswer(text, PROMPTS[index].answers);
+    if (match) {
+      finish(text, match.answer);
+      return;
+    }
+    missesRef.current++;
+    lastGuessRef.current = text.trim();
+    setFeedback(`“${text.trim()}”: no match. try again`);
+    const el = inputRef.current;
+    if (el) {
+      el.classList.remove("shake");
+      void el.offsetWidth; // restart the animation
+      el.classList.add("shake");
+      el.select();
+    }
+  }
+
   useEffect(() => {
     if (phase !== "playing") return;
     lockRef.current = false;
+    missesRef.current = 0;
+    lastGuessRef.current = "";
+    setFeedback(null);
     const deadline = Date.now() + TOTAL_MS;
     setMsLeft(TOTAL_MS);
     inputRef.current?.focus();
@@ -57,11 +88,29 @@ export default function Game() {
       setMsLeft(Math.max(0, left));
       if (left <= 0) {
         clearInterval(id);
-        submit("", true);
+        finish(lastGuessRef.current, null);
       }
     }, 100);
     return () => clearInterval(id);
-  }, [phase, index, submit]);
+  }, [phase, index, finish]);
+
+  // Dev only: jump straight to a screen with ?preview=playing|reveal|done (optionally &q=3).
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const params = new URLSearchParams(window.location.search);
+    const preview = params.get("preview");
+    if (!preview) return;
+    const q = Math.min(PROMPTS.length, Math.max(1, Number(params.get("q")) || 3));
+    const fake = PROMPTS.slice(0, preview === "done" ? PROMPTS.length : preview === "reveal" ? q : q - 1).map(
+      (p, i): RoundResult => {
+        const answer = i % 4 === 3 ? null : p.answers[(i * 2) % p.answers.length];
+        return { input: answer?.text ?? "kevin", answer, points: answer ? TIERS[answer.tier].points : 0, misses: 1 };
+      },
+    );
+    setResults(fake);
+    setIndex(preview === "done" ? PROMPTS.length - 1 : q - 1);
+    setPhase(preview as Phase);
+  }, []);
 
   function start() {
     setResults([]);
@@ -80,133 +129,273 @@ export default function Game() {
     setPhase("playing");
   }
 
+  const lastColor = last ? (last.answer ? TIER_LOOK[last.answer.tier].color : MISS_LOOK.color) : "#fff";
+  const pulse = phase === "reveal" && last ? { id: results.length, color: lastColor } : null;
+
   return (
-    <main className="shell">
-      <Ocean fraction={depth / MAX_DEPTH} depth={depth} />
+    <>
+      <Scene phase={phase} depth={depth} maxDepth={MAX_DEPTH} pulse={pulse} />
 
-      {phase === "intro" && (
-        <section className="card intro">
-          <h1>{GAME.title}</h1>
-          <p className="subtitle">{GAME.subtitle}</p>
-          <ul className="rules">
-            <li>{PROMPTS.length} questions about Nidhi</li>
-            <li>{GAME.secondsPerPrompt} seconds each, one answer</li>
-            <li>Rarer correct answers sink you deeper</li>
-          </ul>
-          <button className="primary" onClick={start} autoFocus>
-            Dive in
-          </button>
-        </section>
+      {phase !== "intro" && (
+        <header className="hud">
+          <div className="hud-box">
+            <span className="label">Depth</span>
+            <span className="hud-value teal">{fmt(shownDepth)}m</span>
+          </div>
+          <div className="hud-mid">
+            <Pips results={results} current={phase === "playing" ? index : -1} />
+            <span className="label">
+              {phase === "done" ? "Surfaced" : `Q ${index + 1} of ${PROMPTS.length}`}
+            </span>
+          </div>
+          <div className="hud-box right">
+            <span className="label">Found</span>
+            <span className="hud-value pink">
+              {found}/{PROMPTS.length}
+            </span>
+          </div>
+        </header>
       )}
 
-      {phase === "playing" && (
-        <section className="card">
-          <div className="meta">
-            <span>
-              {index + 1} / {PROMPTS.length}
-            </span>
-            <span className={msLeft < 5000 ? "time low" : "time"}>{Math.ceil(msLeft / 1000)}s</span>
-          </div>
-          <div className="timer">
-            <div className="timer-fill" style={{ width: `${(msLeft / TOTAL_MS) * 100}%` }} />
-          </div>
-          <h2 className="question">{prompt.question}</h2>
-          {prompt.hint && <p className="hint">{prompt.hint}</p>}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (input.trim()) submit(input, false);
-            }}
-          >
-            <input
-              ref={inputRef}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Type an answer…"
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              spellCheck={false}
-              enterKeyHint="go"
-              maxLength={80}
-            />
-            <button className="primary" type="submit" disabled={!input.trim()}>
-              Submit
-            </button>
-          </form>
-        </section>
-      )}
-
-      {phase === "reveal" && last && (
-        <section className="card">
-          <div className="meta">
-            <span>
-              {index + 1} / {PROMPTS.length}
-            </span>
-            <span>{depth}m total</span>
-          </div>
-          <h2 className="question small">{prompt.question}</h2>
-          {last.answer ? (
-            <div className={`result tier-${last.answer.tier}`}>
-              <div className="result-points">+{last.points}m</div>
-              <div className="result-tier">{TIERS[last.answer.tier].label}</div>
-              <div className="result-answer">{last.answer.text}</div>
+      <main className={`stage stage-${phase}`}>
+        {phase === "intro" && (
+          <>
+            <div className="title-block">
+              <p className="eyebrow">Happy birthday Nidhi · Dec 20</p>
+              <h1 className="logo">NIDION</h1>
+              <p className="tagline">a dive into the lakefill lagoon</p>
             </div>
-          ) : (
-            <div className="result miss">
-              <div className="result-points">+0m</div>
-              <div className="result-answer">
-                {last.timedOut ? "Time's up" : `"${last.input}" isn't on the list`}
+            <section className="panel intro-panel">
+              <p className="intro-rules">
+                {PROMPTS.length} questions about Nidhi. {GAME.secondsPerPrompt} seconds of air each. One
+                answer per question. <em>The rarer the answer, the deeper you sink.</em>
+              </p>
+              <ul className="legend">
+                {(Object.keys(TIERS) as Tier[]).filter((t) => t !== "nidion").map((tier) => (
+                  <li key={tier}>
+                    <span className="legend-sprite">
+                      <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
+                    </span>
+                    <span className="label" style={{ color: TIER_LOOK[tier].color }}>
+                      {TIERS[tier].label}
+                    </span>
+                    <span className="legend-m">+{TIERS[tier].points}m</span>
+                  </li>
+                ))}
+              </ul>
+              <button className="btn btn-primary" onClick={start} autoFocus>
+                Dive in ▼
+              </button>
+            </section>
+          </>
+        )}
+
+        {phase === "playing" && (
+          <>
+            <section className="panel q-panel" key={index}>
+              <p className="label accent">
+                Question {index + 1} of {PROMPTS.length}
+              </p>
+              <h2 className="q-text">{prompt.question}</h2>
+              <p className="q-foot">
+                {prompt.hint ? `(${prompt.hint})` : "▼ the rarer the answer, the deeper you go ▼"}
+              </p>
+            </section>
+
+            <form
+              className="dock"
+              onSubmit={(e) => {
+                e.preventDefault();
+                guess(input);
+              }}
+            >
+              <p className="dock-feedback" aria-live="polite">
+                {feedback ?? "\u00a0"}
+              </p>
+              <div className="dock-row">
+                <TimerRing msLeft={msLeft} />
+                <div className="dock-field">
+                  <input
+                    ref={inputRef}
+                    value={input}
+                    onChange={(e) => {
+                      setInput(e.target.value);
+                      if (feedback) setFeedback(null);
+                    }}
+                    placeholder="type one answer…"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
+                    maxLength={80}
+                    aria-label="Your answer"
+                  />
+                  <span className="dock-bar">
+                    <span style={{ width: `${(msLeft / TOTAL_MS) * 100}%` }} />
+                  </span>
+                </div>
+                <button className="btn btn-go" type="submit" disabled={!input.trim()}>
+                  Dive
+                </button>
               </div>
-            </div>
-          )}
-          <RarestAnswers answers={prompt.answers} exclude={last.answer} />
-          <button className="primary" onClick={next} autoFocus>
-            {index + 1 >= PROMPTS.length ? "See results" : "Next"}
-          </button>
-        </section>
-      )}
+            </form>
+          </>
+        )}
 
-      {phase === "done" && <Results results={results} depth={depth} onReplay={start} />}
-    </main>
+        {phase === "reveal" && last && (
+          <section className="reveal" key={results.length}>
+            {last.answer ? (
+              <>
+                <RevealSprite sprite={TIER_LOOK[last.answer.tier].sprite} color={lastColor} />
+                <p className="reveal-tier" style={{ color: lastColor }}>
+                  {TIERS[last.answer.tier].label}
+                </p>
+                <p className="reveal-answer">“{last.answer.text}”</p>
+                <p className="reveal-points">
+                  <span style={{ color: lastColor }}>+{last.points}m</span>
+                  <span className="dot">·</span>
+                  <span>you found {TIER_LOOK[last.answer.tier].creature}</span>
+                </p>
+                <p className="reveal-line">{last.answer.note ?? TIER_LOOK[last.answer.tier].line}</p>
+              </>
+            ) : (
+              <>
+                <RevealSprite sprite={MISS_LOOK.sprite} color={lastColor} />
+                <p className="reveal-tier" style={{ color: lastColor }}>
+                  Out of air
+                </p>
+                <p className="reveal-answer">{last.input ? `“${last.input}”` : "—"}</p>
+                <p className="reveal-points">
+                  <span>+0m</span>
+                  <span className="dot">·</span>
+                  <span>snagged an old boot</span>
+                </p>
+                <p className="reveal-line">
+                  {last.misses ? `${last.misses} guess${last.misses > 1 ? "es" : ""}, no luck.` : "Time ran out."}
+                </p>
+              </>
+            )}
+            <DeepCuts answers={prompt.answers} exclude={last.answer} />
+            <div className="dock dock-center">
+              <button className="btn btn-outline btn-descend" onClick={next} autoFocus>
+                {index + 1 >= PROMPTS.length ? "Surface ▲" : "Keep diving ▼"}
+              </button>
+            </div>
+          </section>
+        )}
+
+        {phase === "done" && <Results results={results} depth={depth} onReplay={start} />}
+      </main>
+    </>
   );
 }
 
-function RarestAnswers({ answers, exclude }: { answers: Answer[]; exclude: Answer | null }) {
+// ─── pieces ─────────────────────────────────────────────────
+
+function useTweened(target: number, ms = 1400) {
+  const [value, setValue] = useState(target);
+  const fromRef = useRef(target);
+  useEffect(() => {
+    const from = fromRef.current;
+    const start = performance.now();
+    let raf = 0;
+    const step = (now: number) => {
+      const k = Math.min(1, (now - start) / ms);
+      const v = Math.round(from + (target - from) * (1 - Math.pow(1 - k, 3)));
+      fromRef.current = v;
+      setValue(v);
+      if (k < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target, ms]);
+  return value;
+}
+
+function Pips({ results, current }: { results: RoundResult[]; current: number }) {
+  return (
+    <div className="pips">
+      {PROMPTS.map((p, i) => {
+        const r = results[i];
+        const bg = r ? (r.answer ? TIER_LOOK[r.answer.tier].color : "#3a3550") : undefined;
+        return <span key={p.id} className={`pip${i === current ? " current" : ""}`} style={{ background: bg }} />;
+      })}
+    </div>
+  );
+}
+
+function TimerRing({ msLeft }: { msLeft: number }) {
+  const secs = Math.ceil(msLeft / 1000);
+  return (
+    <span
+      className={`ring${secs <= 5 ? " low" : ""}`}
+      style={{ ["--p" as string]: secs / GAME.secondsPerPrompt }}
+      aria-label={`${secs} seconds left`}
+    >
+      <span>{secs}</span>
+    </span>
+  );
+}
+
+/** Keeps the bottom answer bar above the on-screen keyboard on phones. */
+function useKeyboardInset() {
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty("--kb", `${Math.round(inset)}px`);
+    };
+    update();
+    vv.addEventListener("resize", update);
+    vv.addEventListener("scroll", update);
+    return () => {
+      vv.removeEventListener("resize", update);
+      vv.removeEventListener("scroll", update);
+    };
+  }, []);
+}
+
+function RevealSprite({ sprite, color }: { sprite: Sprite; color: string }) {
+  const { w } = spriteSize(sprite);
+  const scale = Math.max(4, Math.min(8, Math.round(130 / w)));
+  return (
+    <div className="reveal-sprite" style={{ ["--glow" as string]: color }}>
+      <PixelSprite sprite={sprite} scale={scale} />
+    </div>
+  );
+}
+
+function DeepCuts({ answers, exclude }: { answers: Answer[]; exclude: Answer | null }) {
   const rare = [...answers]
-    .filter((a) => a !== exclude)
+    .filter((a) => a !== exclude && a.tier !== "nidion") // keep the secret tier secret
     .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier))
     .slice(0, 3);
   if (!rare.length) return null;
   return (
-    <p className="others">
-      Deep cuts: {rare.map((a) => a.text).join(" · ")}
+    <p className="deep-cuts">
+      <span className="label">Rarest finds</span>
+      {rare.map((a) => a.text).join("  ·  ")}
     </p>
   );
 }
 
-function Results({
-  results,
-  depth,
-  onReplay,
-}: {
-  results: RoundResult[];
-  depth: number;
-  onReplay: () => void;
-}) {
+function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: number; onReplay: () => void }) {
   const [copied, setCopied] = useState(false);
+  const rank = rankFor(depth / MAX_DEPTH);
 
   async function share() {
     const url = GAME.shareUrl || window.location.href;
     const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
-    const text = `${GAME.title}: ${depth}m deep\n${grid}\n${url}`;
+    const text = `${GAME.title.toUpperCase()} 🪿 ${fmt(depth)}m · ${rank}\n${grid}\n${url}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
         return;
       }
     } catch {
-      // user cancelled the share sheet, or it's unsupported; fall through to copy
+      // share sheet cancelled or unsupported, so fall through to copy
     }
     try {
       await navigator.clipboard.writeText(text);
@@ -218,19 +407,23 @@ function Results({
   }
 
   return (
-    <section className="card">
-      <p className="subtitle">You reached</p>
-      <div className="total">{depth}m</div>
+    <section className="panel done-panel">
+      <p className="label accent">Final depth</p>
+      <p className="total">{fmt(depth)}m</p>
+      <p className="rank">{rank}</p>
       <ol className="breakdown">
         {PROMPTS.map((p, i) => {
           const r = results[i];
+          const look = r?.answer ? TIER_LOOK[r.answer.tier] : MISS_LOOK;
           return (
-            <li key={p.id}>
-              <span className="emoji">{r?.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI}</span>
+            <li key={p.id} style={{ ["--tier" as string]: look.color }}>
+              <span className="row-sprite">
+                <PixelSprite sprite={look.sprite} scale={2} />
+              </span>
               <span className="row-text">
                 <span className="row-q">{p.question}</span>
                 <span className="row-a">
-                  {r?.answer ? r.answer.text : r?.timedOut ? "timed out" : r?.input || "—"}
+                  {r?.answer ? r.answer.text : r ? "out of air" : "—"}
                 </span>
               </span>
               <span className="row-pts">+{r?.points ?? 0}m</span>
@@ -238,12 +431,14 @@ function Results({
           );
         })}
       </ol>
-      <button className="primary" onClick={share}>
-        {copied ? "Copied!" : "Share"}
-      </button>
-      <button className="ghost" onClick={onReplay}>
-        Play again
-      </button>
+      <div className="done-actions">
+        <button className="btn btn-primary" onClick={share}>
+          {copied ? "Copied!" : "Share"}
+        </button>
+        <button className="btn btn-outline" onClick={onReplay}>
+          Dive again
+        </button>
+      </div>
     </section>
   );
 }

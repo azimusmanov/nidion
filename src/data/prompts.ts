@@ -14,12 +14,14 @@
 //  Run `npm run test:match` after editing to catch duplicate/conflicting answers.
 // ─────────────────────────────────────────────────────────────
 
-export type Tier = "common" | "uncommon" | "rare" | "legendary";
+export type Tier = "common" | "uncommon" | "rare" | "legendary" | "nidion";
 
 export interface Answer {
   text: string;
   aliases?: string[];
   tier: Tier;
+  /** Optional custom line shown on the reveal instead of the tier's default line. */
+  note?: string;
 }
 
 export interface Prompt {
@@ -38,13 +40,76 @@ export const GAME = {
 };
 
 /** Meters gained per tier. A miss or timeout is 0. */
+/** "nidion" is a secret top tier: it isn't shown in the intro legend. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
-  common: { points: 50, label: "Common", emoji: "🟦" },
+  common: { points: 50, label: "Plankton", emoji: "🟦" },
   uncommon: { points: 120, label: "Uncommon", emoji: "🟩" },
   rare: { points: 250, label: "Rare", emoji: "🟪" },
-  legendary: { points: 400, label: "Legendary", emoji: "🟨" },
+  legendary: { points: 400, label: "Deep Cut", emoji: "🟨" },
+  nidion: { points: 700, label: "One in a Nidion", emoji: "🎂" },
 };
 export const MISS_EMOJI = "⬛";
+
+// ─── people lists ───────────────────────────────────────────
+//
+// For "name a person" prompts, write plain name lists per tier and let
+// people() build the answers. It:
+//   • drops duplicates (case/punctuation-insensitive), keeping the least rare copy
+//   • adds each person's first name as an alias. If several people share a
+//     first name, it goes to the LEAST rare one (typing "Nathan" credits
+//     Nathan Miller, not Nathan Pistorius). Full names always work.
+//   • a first-name-only entry that a less-rare person already claims (e.g. a
+//     second "Katia") can never be reached, so it's removed and reported.
+// Problems are listed by `npm run test:match`.
+
+type PersonEntry = string | { name: string; aliases?: string[]; note?: string };
+
+/** Data warnings collected while building answers (printed by the checker). */
+export const DATA_NOTES: string[] = [];
+
+const TIER_ASC: Tier[] = ["common", "uncommon", "rare", "legendary", "nidion"];
+const nameKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+const firstName = (s: string) => s.trim().split(/\s+/)[0];
+
+function people(label: string, tiers: Partial<Record<Tier, PersonEntry[]>>): Answer[] {
+  const out: Answer[] = [];
+  const seen = new Map<string, Answer>();
+  for (const tier of TIER_ASC) {
+    for (const entry of tiers[tier] ?? []) {
+      const p = typeof entry === "string" ? { name: entry } : entry;
+      const key = nameKey(p.name);
+      const dupe = seen.get(key);
+      if (dupe) {
+        if (dupe.tier !== tier)
+          DATA_NOTES.push(`${label}: "${p.name}" is in both ${TIERS[dupe.tier].label} and ${TIERS[tier].label}; kept ${TIERS[dupe.tier].label}`);
+        continue;
+      }
+      const answer: Answer = { text: p.name.trim(), tier, aliases: [...(p.aliases ?? [])] };
+      if (p.note) answer.note = p.note;
+      seen.set(key, answer);
+      out.push(answer);
+    }
+  }
+  // `out` is ordered least rare → rarest, so the first person per first name owns it.
+  const byFirst = new Map<string, Answer[]>();
+  for (const a of out) {
+    const fn = nameKey(firstName(a.text));
+    byFirst.set(fn, [...(byFirst.get(fn) ?? []), a]);
+  }
+  const unreachable = new Set<Answer>();
+  for (const [fn, group] of byFirst) {
+    const owner = group[0];
+    if (nameKey(owner.text) !== fn) owner.aliases!.push(firstName(owner.text));
+    for (const other of group.slice(1)) {
+      if (nameKey(other.text) !== fn) continue;
+      unreachable.add(other);
+      DATA_NOTES.push(
+        `${label}: "${other.text}" (${TIERS[other.tier].label}) removed: typing it credits ${owner.text}. Add a last name to keep them.`,
+      );
+    }
+  }
+  return out.filter((a) => !unreachable.has(a));
+}
 
 export const PROMPTS: Prompt[] = [
   {
@@ -122,13 +187,49 @@ export const PROMPTS: Prompt[] = [
     ],
   },
   {
-    // TODO: real spam-account tags
+    // Draft list (Dec 17). Edit freely; people() handles dupes + first names.
     id: "spam",
     question: "Name someone tagged on Nidhi's spam account",
-    answers: [
-      { text: "Azim", tier: "common" },
-      { text: "Placeholder Friend A", tier: "uncommon" },
-      { text: "Placeholder Friend B", tier: "rare" },
-    ],
+    answers: people("spam", {
+      // Plankton
+      common: ["Azim", "Tomas", "Leila", "Natalie", "Harika", "Pranav"],
+      uncommon: [
+        "Josh", "Shayan", "Syd", "Ali", "Phillip", "Reid", "Mohammed", "Caitlyn", "Isabella",
+        "Ethan Weingust",
+      ],
+      rare: [
+        "Henry", "Tate", "Avantika", "Cheryl", "Christian Edwards", "Mattia", "Simran", "Arjun",
+        "Wanhan", "Jamie", "Selina", "Brian", "Pranith", "Jaden", "Nathan Miller", "Charlie",
+        "Sean Qin", "Jovana", "Rohit", { name: "Nathan R", aliases: ["Brick"] }, "Manash", "Alberto",
+        "Conrad", "Takeshi", "Milo", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },
+        { name: "Jonah Kim", aliases: ["Jonah K"] }, "Faylyn", "Romir", "Karl Barnickol",
+        "Tonfai Nokhong", "Sonny", "Darryl",
+      ],
+      // Deep Cut
+      legendary: [
+        "Kevin Huo", "Haley", "Ivy", "Santos", "Atu", "Vasan", "Sophie Morie",
+        "Alan Zhang", "Elliot", "Christian Manabat", "Matt Xu", "Rayhan", "Lakshya", "Lara",
+        "Reyan Datta", "Luke Brooks", "Shriyans", "Sebastian Hesser",
+        { name: "Nikolas Camacho", aliases: ["Niko Camacho", "Niko"] }, "Arre",
+        { name: "Auggie", aliases: ["Auggurtt"] }, "Emily", "Nathan", "Chloe",
+        { name: "Alex Gonzaga", aliases: ["Alex G"] }, "Varsha", "Clara Wrolstad", "Ari",
+        "Mayte Maria", { name: "LucyOnTheLow", aliases: ["Lucy"] }, "Aekum", "Nathan Pistorius",
+        "Riley Musi", "Katelyn Rikardsen", "Pat Zheng", "April Zhang", "Sungmin You",
+        "Jonathan Ogbomo", "Ella Kanas", "Caden Holcomb", "Zach Cook", "Steven He", "Daniel Li",
+        "Yash Dighe", "Ayaan Khan", "Isabel", "Scarlett Yu", "Belle Smith", "Jessica Chen",
+        "Joseph Wang", "Ben O'Shaughnessy", "Charlize Collado", "Andrew Joseph", "Tea Bartlett",
+        "Bianca Dish", "Ardith Hunger", "Patrick Eleazar", "Jon Mandrell", "Yee Ning", "Samuel Lin",
+        "Adam Wiseman", "Seoyon Yoon", { name: "George Sun", aliases: ["Goerge Sun"] }, "Ethan Li",
+        "Ovya Diwak", "Stacy Yoon", "Bella Badral", "Winnie", "Bowen Xue", "Jiamu Zhao",
+        "Matt Wang", "Aidan Kunimura", "Martha", "Corina", "Joseph Cheng", "ND", "Ellen",
+        "Nitya", "Parnika", "Eric Shan", "Robert Glenn", "Ananya Parikh", "Taye Bradford",
+        "Katia O", "Andrea Luna", "Marcus Yeung", "Laurie", "Philip Chen", "Abby Ho",
+        "Anirudh Madhu", "Alyssa Shroff", "Yashika Singh", "Ellen Huang", "Sieun Lee", "Tadeo",
+        "Andrea Kormaz", "Gaby Avila", "Jillian Suarezz", "Ethan Lopez", "Siwon Park", "John Xu",
+        "Grace Zeng", "Daniel Kim", "Julia Zhao", "Katia", "Ankita", "Nila Sen",
+      ],
+      // One in a Nidion (secret tier)
+      nidion: [{ name: "Ragu", note: "Family Ties" }],
+    }),
   },
 ];

@@ -26,16 +26,21 @@ for (const p of PROMPTS) {
 
 // Quick spot checks of the fuzzy matcher.
 const spot: [string, string, string | null][] = [
-  ["concerts", "lolapalooza", "Lollapalooza"],
-  ["concerts", "  THE Lollapalooza!! ", "Lollapalooza"],
-  ["concerts", "North Coast 2026", "North Coast 2026"],
-  ["concerts", "skrilex", "Skrillex (the 9/11 Chicago show)"],
+  // concerts prompt is commented out in prompts.ts for now
+  // ["concerts", "lolapalooza", "Lollapalooza"],
+  // ["concerts", "  THE Lollapalooza!! ", "Lollapalooza"],
+  // ["concerts", "North Coast 2026", "North Coast 2026"],
+  // ["concerts", "skrilex", "Skrillex (the 9/11 Chicago show)"],
+  ["spotify", "david bowie", "David Bowie"],
+  ["spotify", "beatles", "The Beatles"],
+  ["spotify", "kanye", "Kanye West"],
+  ["spotify", "tyler the creator", "Tyler, The Creator"],
   ["sayings", "coo-coo cooked", "Coo coo cooked"],
   ["nicknames", "nidda", "Nidda"],
   ["nicknames", "nidh", "Nidhi"],
   ["nicknames", "bob", null],
   ["spam", "nathan", "Nathan Miller"],
-  ["spam", "henry", "Henry"],
+  ["spam", "henry", "Henry Peifer"],
   ["spam", "brick", "Nathan R"],
   ["spam", "christian", "Christian Edwards"],
   ["spam", "ethan", "Ethan Weingust"],

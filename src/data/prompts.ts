@@ -42,13 +42,13 @@ export const GAME = {
 /** Meters gained per tier. A miss or timeout is 0. */
 /** "nidion" is a secret top tier: it isn't shown in the intro legend. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
-  common: { points: 10, label: "Shrimp", emoji: "🪨" },
-  uncommon: { points: 30, label: "Schooler", emoji: "🐕" },
+  common: { points: 10, label: "Common", emoji: "🪨" },
+  uncommon: { points: 30, label: "Ball", emoji: "🐕" },
   rare: { points: 60, label: "Rare", emoji: "🫀" },
   legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },
   nidion: { points: 100, label: "One in a Nidion", emoji: "🎂" },
 };
-export const MISS_EMOJI = "⬛";
+export const MISS_EMOJI = "😭";
 
 /** What "Copy result" puts on the clipboard. */
 export const shareText = (score: number, grid: string) =>
@@ -191,13 +191,13 @@ export const PROMPTS: Prompt[] = [
     question: "Name a word, abbreviation, or phrase Nidhi texts in the HR chat",
     hint: "said 3+ times",
     answers: [
-      // Shrimp
+      // Common
       ...tier("common", [
         "bro", "ur", "js", { text: "y'all", aliases: ["u guys", "you guys"] }, "nah", "tho", "rn",
         "lol", "need to", "imma", "okok", "actually", "idk", "cuz",
         "mexican mango", // boosted (trending)
       ]),
-      // Schooler
+      // Ball
       ...tier("uncommon", ["bruh", "pls", "should I", "tmrw", "chill", "sum", { text: "shii", aliases: ["shi"] }, "nahh", "bc"]),
       // Rare
       ...tier("rare", [
@@ -222,7 +222,7 @@ export const PROMPTS: Prompt[] = [
     id: "spam",
     question: "Name someone tagged on Nidhi's spam account",
     answers: people("spam", {
-      // Plankton
+      // Common
       common: ["Azim Usmanov", "Tomas Castillo", "Leila Nehra", "Natalie", "Harika Nareddy", "Pranav Neuprane"],
       uncommon: [
         "Josh", "Shayan",

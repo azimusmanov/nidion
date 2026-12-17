@@ -143,7 +143,27 @@ export const CAKE: Sprite = {
   colors: { f: "#ffe27a", F: "#ff9f43", c: "#9fd8ff", p: "#b83d7a", P: "#ff8fc4", s: "#fff3a8", W: "#fff1e0", b: "#c9c3db" },
 };
 
-/** Miss / timeout. */
+/** Ran out of time: 😭. */
+export const CRY: Sprite = {
+  rows: [
+    "....oooooo....",
+    "..ooYYYYYYoo..",
+    ".oYYYYYYYYYYo.",
+    ".oYkkYYYYkkYo.",
+    "oYYYYYYYYYYYYo",
+    "oYTYYYYYYYYTYo",
+    "oYTYYkkkkYYTYo",
+    "oYTYkMMMMkYTYo",
+    "oYTYkMMMMkYTYo",
+    ".oTYYkkkkYYTo.",
+    ".oTYYYYYYYYTo.",
+    "..TTooooooTT..",
+    ".TTT......TTT.",
+  ],
+  colors: { o: "#c98a1a", Y: "#ffd24a", k: "#5a3a10", M: "#8a2a2a", T: "#5fb8ff" },
+};
+
+/** (Unused now, kept for the lakebed or later.) */
 export const BOOT: Sprite = {
   rows: [
     "....kkkkk.",

@@ -1,5 +1,5 @@
 import type { Tier } from "../data/prompts.ts";
-import { BLUEBERRY, BOOT, CAKE, SQUISHY, DOG, HEART, type Sprite } from "./sprites.ts";
+import { BLUEBERRY, CAKE, CRY, SQUISHY, DOG, HEART, type Sprite } from "./sprites.ts";
 
 export interface TierLook {
   color: string;
@@ -23,7 +23,7 @@ export function cakeAgain(n: number): string {
   return `${n} cakes?!?! Are you Nidhi??`;
 }
 
-export const MISS_LOOK = { color: "#8f8aa8", sprite: BOOT };
+export const MISS_LOOK = { color: "#5fb8ff", sprite: CRY };
 
 /** End-screen titles. `from` is the fraction of the max possible depth needed. */
 export const RANKS: { from: number; title: string; line: string; tier: Tier }[] = [

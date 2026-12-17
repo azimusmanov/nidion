@@ -7,6 +7,16 @@ import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
 import Scene from "./Scene";
+import {
+  FRESH,
+  devEnabled,
+  loadProgress,
+  outOfDives,
+  replaysLeft,
+  saveProgress,
+  type Progress,
+  type SavedRound,
+} from "@/lib/progress";
 
 type Phase = "intro" | "playing" | "reveal" | "done";
 
@@ -37,7 +47,26 @@ export default function Game() {
   const missesRef = useRef(0);
   const lastGuessRef = useRef("");
   const inputRef = useRef<HTMLInputElement>(null);
+  const [progress, setProgressState] = useState<Progress>(FRESH);
+  const [dev, setDev] = useState(false);
   useKeyboardInset();
+
+  function setProgress(p: Progress) {
+    setProgressState(p);
+    saveProgress(p);
+  }
+
+  // Restore play history. Out of dives → go straight to the last end screen.
+  useEffect(() => {
+    const p = loadProgress();
+    setProgressState(p);
+    setDev(devEnabled());
+    if (outOfDives(p) && p.last) {
+      setResults(restore(p.last));
+      setIndex(PROMPTS.length - 1);
+      setPhase("done");
+    }
+  }, []);
 
   const depth = results.reduce((sum, r) => sum + r.points, 0);
   const shownDepth = useTweened(depth);
@@ -125,6 +154,8 @@ export default function Game() {
   }, []);
 
   function start() {
+    if (outOfDives(progress)) return;
+    setProgress({ ...progress, started: progress.started + 1 });
     setResults([]);
     setIndex(0);
     setInput("");
@@ -133,6 +164,7 @@ export default function Game() {
 
   function next() {
     if (index + 1 >= PROMPTS.length) {
+      setProgress({ ...progress, last: serialize(results) });
       setPhase("done");
       return;
     }
@@ -196,8 +228,8 @@ export default function Game() {
                   </li>
                 ))}
               </ul>
-              <button className="btn btn-primary" onClick={start} autoFocus>
-                Dive in ▼
+              <button className="btn btn-primary" onClick={start} autoFocus disabled={outOfDives(progress)}>
+                {outOfDives(progress) ? "No dives left" : progress.started ? "Dive again ▼" : "Dive in ▼"}
               </button>
             </section>
           </>
@@ -289,13 +321,13 @@ export default function Game() {
               <>
                 <RevealSprite sprite={MISS_LOOK.sprite} color={lastColor} />
                 <p className="reveal-tier" style={{ color: lastColor }}>
-                  Out of air
+                  Time's up
                 </p>
                 <p className="reveal-answer">{last.input ? `“${last.input}”` : "—"}</p>
                 <p className="reveal-points">
                   <span>+0m</span>
                   <span className="dot">·</span>
-                  <span>snagged an old boot</span>
+                  <span>ran out of air</span>
                 </p>
                 <p className="reveal-line">
                   {last.misses ? `${last.misses} guess${last.misses > 1 ? "es" : ""}, no luck.` : "Time ran out."}
@@ -310,8 +342,33 @@ export default function Game() {
           </section>
         )}
 
-        {phase === "done" && <Results results={results} depth={depth} onReplay={start} />}
+        {phase === "done" && (
+          <Results
+            results={results}
+            depth={depth}
+            replays={replaysLeft(progress)}
+            revealed={progress.revealed}
+            onReplay={start}
+            onReveal={() => setProgress({ ...progress, revealed: true })}
+          />
+        )}
       </main>
+
+      {dev && (
+        <button
+          className="dev-btn"
+          title="Dev mode: jump to the end screen with sample answers (resets your replays)"
+          onClick={() => {
+            const fake = devResults();
+            setProgress({ started: 1, revealed: false, last: serialize(fake) });
+            setResults(fake);
+            setIndex(PROMPTS.length - 1);
+            setPhase("done");
+          }}
+        >
+          DEV
+        </button>
+      )}
     </>
   );
 }
@@ -392,8 +449,24 @@ function RevealSprite({ sprite, color }: { sprite: Sprite; color: string }) {
   );
 }
 
-function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: number; onReplay: () => void }) {
+function Results({
+  results,
+  depth,
+  replays,
+  revealed,
+  onReplay,
+  onReveal,
+}: {
+  results: RoundResult[];
+  depth: number;
+  replays: number;
+  revealed: boolean;
+  onReplay: () => void;
+  onReveal: () => void;
+}) {
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
+  const [confirming, setConfirming] = useState(false);
+  const [open, setOpen] = useState<number | null>(null);
   const myRank = rankIndex(depth / MAX_DEPTH);
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
@@ -442,7 +515,7 @@ function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: 
 
       <div className="panel done-panel">
         <p className="done-title">
-          Dive log <span>deeper = rarer</span>
+          Dive log <span>{revealed ? "tap a question for every answer" : "deeper = rarer"}</span>
         </p>
         <div className="divelog">
           {[0, 0.25, 0.5, 0.75, 1].map((f) => (
@@ -472,8 +545,9 @@ function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: 
           {PROMPTS.map((p, i) => {
             const r = results[i];
             const look = r?.answer ? TIER_LOOK[r.answer.tier] : MISS_LOOK;
-            return (
-              <li key={p.id} style={{ ["--tier" as string]: look.color }}>
+            const isOpen = revealed && open === i;
+            const row = (
+              <>
                 <span className="row-n">{i + 1}</span>
                 <span className="row-text">
                   <span className="row-q">{p.question}</span>
@@ -481,7 +555,20 @@ function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: 
                 </span>
                 <span className="row-pts">
                   {r?.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI} +{r?.points ?? 0}m
+                  {revealed && <span className="row-caret">{isOpen ? "▴" : "▾"}</span>}
                 </span>
+              </>
+            );
+            return (
+              <li key={p.id} style={{ ["--tier" as string]: look.color }}>
+                {revealed ? (
+                  <button className="row row-btn" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
+                    {row}
+                  </button>
+                ) : (
+                  <div className="row">{row}</div>
+                )}
+                {isOpen && <AnswerBrowser answers={p.answers} mine={r?.answer ?? null} />}
               </li>
             );
           })}
@@ -521,10 +608,143 @@ function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: 
         <button className="btn btn-outline" onClick={share}>
           Share
         </button>
-        <button className="btn btn-primary btn-wide" onClick={onReplay}>
-          Dive again
-        </button>
       </div>
+
+      {!revealed && (
+        <div className="panel done-panel gate">
+          {confirming ? (
+            <>
+              <p className="gate-text">
+                Sure? Seeing the answers uses up your {replays === 1 ? "last replay" : `${replays} replays`}. You
+                won&apos;t be able to dive again.
+              </p>
+              <div className="gate-actions">
+                <button className="btn btn-go" onClick={onReveal}>
+                  Show answers
+                </button>
+                <button className="btn btn-outline" onClick={() => setConfirming(false)}>
+                  Cancel
+                </button>
+              </div>
+            </>
+          ) : replays > 0 ? (
+            <>
+              <p className="gate-text">
+                Dive again to beat your depth ({replays} {replays === 1 ? "replay" : "replays"} left), or give them up
+                to see every possible answer.
+              </p>
+              <div className="gate-actions">
+                <button className="btn btn-primary" onClick={onReplay}>
+                  Dive again ▼
+                </button>
+                <button className="btn btn-outline" onClick={() => setConfirming(true)}>
+                  See answers
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="gate-text">No replays left. Want to see every possible answer?</p>
+              <button className="btn btn-primary" onClick={onReveal}>
+                See answers
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </section>
+  );
+}
+
+// ─── save / dev helpers ────────────────────────────────────
+
+function serialize(results: RoundResult[]): SavedRound[] {
+  return results.map((r, i) => ({ id: PROMPTS[i].id, input: r.input, answer: r.answer?.text ?? null, misses: r.misses }));
+}
+
+function restore(saved: SavedRound[]): RoundResult[] {
+  return PROMPTS.map((p) => {
+    const s = saved.find((x) => x.id === p.id);
+    const answer = s?.answer ? (p.answers.find((a) => a.text === s.answer) ?? null) : null;
+    return { input: s?.input ?? "", answer, points: answer ? TIERS[answer.tier].points : 0, misses: s?.misses ?? 0 };
+  });
+}
+
+/** Sample run for dev mode: at least one answer of every tier, plus one timeout. */
+function devResults(): RoundResult[] {
+  const picks: (Answer | null)[] = PROMPTS.map(() => null);
+  const pending = new Set(PROMPTS.map((_, i) => i));
+  for (const tier of ["nidion", "legendary", "rare", "uncommon", "common"] as Tier[]) {
+    const i = [...pending].find((k) => PROMPTS[k].answers.some((a) => a.tier === tier));
+    if (i === undefined) continue;
+    const options = PROMPTS[i].answers.filter((a) => a.tier === tier);
+    picks[i] = options[Math.floor(Math.random() * options.length)];
+    pending.delete(i);
+  }
+  const rest = [...pending];
+  rest.forEach((i, k) => {
+    if (k === 0) return; // leave one as a timeout
+    const all = PROMPTS[i].answers;
+    picks[i] = all[Math.floor(Math.random() * all.length)];
+  });
+  return picks.map((answer) => ({
+    input: answer?.text ?? "idk",
+    answer,
+    points: answer ? TIERS[answer.tier].points : 0,
+    misses: answer ? 0 : 2,
+  }));
+}
+
+const BROWSE_ORDER: Tier[] = ["nidion", "legendary", "rare", "uncommon", "common"];
+
+/** Every answer for one question, filterable by tier and searchable. */
+function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | null }) {
+  const [tier, setTier] = useState<Tier | "all">("all");
+  const [q, setQ] = useState("");
+  const sorted = [...answers].sort(
+    (a, b) => BROWSE_ORDER.indexOf(a.tier) - BROWSE_ORDER.indexOf(b.tier) || a.text.localeCompare(b.text),
+  );
+  const needle = q.trim().toLowerCase();
+  const shown = sorted.filter(
+    (a) =>
+      (tier === "all" || a.tier === tier) &&
+      (!needle || [a.text, ...(a.aliases ?? [])].some((t) => t.toLowerCase().includes(needle))),
+  );
+  const chips: (Tier | "all")[] = ["all", ...BROWSE_ORDER.filter((t) => answers.some((a) => a.tier === t))];
+  return (
+    <div className="browser">
+      <div className="chips">
+        {chips.map((c) => (
+          <button
+            key={c}
+            className={`chip${tier === c ? " on" : ""}`}
+            style={c === "all" ? undefined : { ["--tier" as string]: TIER_LOOK[c].color }}
+            onClick={() => setTier(c)}
+          >
+            {c === "all" ? "All" : TIERS[c].label} <span>{c === "all" ? answers.length : answers.filter((a) => a.tier === c).length}</span>
+          </button>
+        ))}
+      </div>
+      <input className="browser-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all answers…" />
+      <ul className="browser-list">
+        {shown.map((a) => (
+          <li key={a.text} className={a === mine ? "mine" : ""} style={{ ["--tier" as string]: TIER_LOOK[a.tier].color }}>
+            <span className="browser-sprite">
+              <PixelSprite sprite={TIER_LOOK[a.tier].sprite} scale={1} />
+            </span>
+            <span className="browser-text">
+              {a.text}
+              {a === mine && <em> · you</em>}
+              {a.note && <small>{a.note}</small>}
+            </span>
+            <span className="browser-pts">+{TIERS[a.tier].points}</span>
+          </li>
+        ))}
+        {!shown.length && <li className="browser-empty">nothing matches</li>}
+      </ul>
+      <p className="browser-count">
+        {shown.length} of {answers.length} answers
+      </p>
+    </div>
   );
 }

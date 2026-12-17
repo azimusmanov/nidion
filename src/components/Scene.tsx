@@ -5,7 +5,7 @@
 // a long dive down to the lakebed. The camera follows the goose as depth increases.
 
 import { useEffect, useRef } from "react";
-import { CRAYFISH, GOLDEN_GOOSE, GOOSE, PERCH, SMALL_FISH, STURGEON, spriteSize, type Sprite } from "@/lib/sprites";
+import { BLUEBERRY, CAKE, CHEESE, DOG, GOOSE, HEART, SMALL_FISH, spriteSize, type Sprite } from "@/lib/sprites";
 
 export type ScenePhase = "intro" | "playing" | "reveal" | "done";
 
@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** World pixels per meter of depth. */
-const PX_PER_M = 0.5;
+const PX_PER_M = 2.4;
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 
 // ─── color helpers ──────────────────────────────────────────
@@ -351,7 +351,7 @@ export default function Scene(props: Props) {
         s: 0.5 + r() * 1.5,
         ph: r() * 6,
       }));
-      fish = Array.from({ length: 18 }, () => ({
+      fish = Array.from({ length: 5 }, () => ({
         sprite: SMALL_FISH,
         x: r() * W,
         y: SURF + 10 + r() * (depthSpan - 30),
@@ -367,15 +367,18 @@ export default function Scene(props: Props) {
         speed,
         alpha,
       });
-      creatures = [
-        mv(PERCH, 90, 6, 0.8),
-        mv(PERCH, 110, 7, 0.8),
-        mv(PERCH, 420, 5, 0.7),
-        mv(CRAYFISH, 900, 3, 0.6),
-        mv(STURGEON, 1350, 4, 0.55),
-        mv(STURGEON, 2050, 3, 0.5),
-        { sprite: CRAYFISH, x: W * 0.7, y: BED - spriteSize(CRAYFISH).h + 1, dir: -1, speed: 2, alpha: 0.9 },
+      // the tier emojis drift around at roughly the depth their tier takes you
+      const swarm: [Sprite, number, number][] = [
+        [CHEESE, 8, 0.85], [CHEESE, 22, 0.8], [CHEESE, 45, 0.75], [CHEESE, 120, 0.65],
+        [DOG, 30, 0.85], [DOG, 75, 0.75], [DOG, 190, 0.65],
+        [HEART, 95, 0.75], [HEART, 160, 0.7], [HEART, 260, 0.65], [HEART, 330, 0.6],
+        [BLUEBERRY, 230, 0.7], [BLUEBERRY, 300, 0.7], [BLUEBERRY, 400, 0.6], [BLUEBERRY, 470, 0.6],
+        [CAKE, 360, 0.55], [CAKE, 520, 0.6],
       ];
+      creatures = swarm
+        .filter(([, m]) => m < maxDepth)
+        .map(([sp, m, a]) => mv(sp, m, sp === DOG ? 5 + r() * 3 : 1.5 + r() * 3, a));
+      creatures.push({ sprite: CHEESE, x: W * 0.72, y: BED - spriteSize(CHEESE).h / 2 + 1, dir: -1, speed: 0, alpha: 0.9 });
       grass = Array.from({ length: Math.round(W / 6) }, () => ({ x: Math.floor(r() * W), h: 6 + Math.floor(r() * 18), ph: r() * 6 }));
       rocks = Array.from({ length: Math.round(W / 14) }, () => ({ x: Math.floor(r() * W), w: 4 + Math.floor(r() * 9), h: 2 + Math.floor(r() * 4) }));
 
@@ -430,9 +433,18 @@ export default function Scene(props: Props) {
       }
 
       // ── motion
-      const floating = p.phase === "intro";
-      const targetGY = floating ? SURF - gs.h + 6 : wy(p.depth);
-      gooseY += (targetGY - gooseY) * (1 - Math.exp(-dt * (floating ? 4 : 1.6)));
+      // "done" = surfacing: swim back up to the opening view of Kellogg
+      const surfacing = p.phase === "done";
+      const restY = SURF - gs.h + 6;
+      const targetGY = p.phase === "intro" || surfacing ? restY : wy(p.depth);
+      const wasUnder = gooseY > SURF - 2;
+      if (surfacing) {
+        const diff = targetGY - gooseY;
+        const v = clamp(Math.abs(diff) * 2.2, 60, 650) * dt;
+        gooseY += Math.sign(diff) * Math.min(Math.abs(diff), v);
+      } else gooseY += (targetGY - gooseY) * (1 - Math.exp(-dt * (p.phase === "intro" ? 4 : 1.6)));
+      if (surfacing && wasUnder && gooseY <= SURF - 2) splash(gx + gs.w / 2);
+      const floating = gooseY <= restY + 1;
       const camTarget = floating ? 0 : clamp(gooseY - H * 0.7, 0, BED + 26 - H);
       camY += (camTarget - camY) * (1 - Math.exp(-dt * 2.2));
       const cy = Math.max(0, Math.round(camY));
@@ -621,12 +633,12 @@ export default function Scene(props: Props) {
         for (let k = 0; k < 15; k++) ctx.fillRect(sx + 10 + Math.round(k * 0.45), sy(BED - 8 - k), 1, 1);
         ctx.fillStyle = "#4b6a7a";
         for (let k = 0; k < 4; k++) ctx.fillRect(sx + 6 + k * 6, sy(BED - 5), 1, 1);
-        // golden goose resting on the bottom
-        const gg = spriteSize(GOLDEN_GOOSE);
+        // the birthday cake glowing on the bottom
+        const gg = spriteSize(CAKE);
         const ggx = Math.round(W * 0.24);
-        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 14 + Math.round(Math.sin(t * 2) * 2), "rgba(255,212,92,0.10)");
-        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 9, "rgba(255,212,92,0.12)");
-        ctx.drawImage(spriteCanvas(GOLDEN_GOOSE), ggx, sy(BED - gg.h + 1));
+        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 14 + Math.round(Math.sin(t * 2) * 2), "rgba(255,122,217,0.10)");
+        disc(ggx + gg.w / 2, sy(BED - gg.h / 2), 9, "rgba(255,122,217,0.12)");
+        ctx.drawImage(spriteCanvas(CAKE), ggx, sy(BED - gg.h + 1));
         ctx.fillStyle = "#15171f";
         for (const rk of rocks) disc(rk.x, sy(BED + 1), Math.max(2, Math.round(rk.w / 3)), "#171922");
       }
@@ -641,7 +653,7 @@ export default function Scene(props: Props) {
         disc(gxDraw + gs.w / 2, sy(gyTop + gs.h / 2), 16, `rgba(255,220,160,${0.03 + 0.06 * depthGlow})`);
         disc(gxDraw + gs.w / 2, sy(gyTop + gs.h / 2), 11, `rgba(255,220,160,${0.04 + 0.07 * depthGlow})`);
         bubbleTimer += dt;
-        if (bubbleTimer > 0.45) {
+        if (bubbleTimer > (surfacing ? 0.08 : 0.45)) {
           bubbleTimer = 0;
           bubbles.push({ x: gxDraw + gs.w - 3, y: gyTop + 1, vy: -10 - Math.random() * 10, ph: Math.random() * 6, big: Math.random() < 0.3 });
         }

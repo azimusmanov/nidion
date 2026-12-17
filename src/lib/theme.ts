@@ -1,5 +1,5 @@
 import type { Tier } from "../data/prompts.ts";
-import { BOOT, CAKE, CRAYFISH, GOLDEN_GOOSE, PERCH, STURGEON, type Sprite } from "./sprites.ts";
+import { BLUEBERRY, BOOT, CAKE, CHEESE, DOG, HEART, type Sprite } from "./sprites.ts";
 
 export interface TierLook {
   color: string;
@@ -9,12 +9,19 @@ export interface TierLook {
 }
 
 export const TIER_LOOK: Record<Tier, TierLook> = {
-  common: { color: "#6fc3ff", sprite: PERCH, creature: "a yellow perch", line: "Everyone knew that one." },
-  uncommon: { color: "#7ee0a1", sprite: CRAYFISH, creature: "a crayfish", line: "Okay, you actually know her." },
-  rare: { color: "#c49bff", sprite: STURGEON, creature: "a lake sturgeon", line: "Deep lore. Respect." },
-  legendary: { color: "#ffd45c", sprite: GOLDEN_GOOSE, creature: "the golden goose", line: "Who told you that?!" },
+  common: { color: "#ffd45c", sprite: CHEESE, creature: "a cheese squishy", line: "Everyone knew that one." },
+  uncommon: { color: "#e0a46a", sprite: DOG, creature: "Mando", line: "Okay, you actually know her." },
+  rare: { color: "#ff5a64", sprite: HEART, creature: "a heart", line: "Deep lore. Respect." },
+  legendary: { color: "#a58bff", sprite: BLUEBERRY, creature: "a blue nut", line: "Who told you that?!" },
   nidion: { color: "#ff7ad9", sprite: CAKE, creature: "the birthday cake", line: "One in a Nidion." },
 };
+
+/** Extra line when someone finds the birthday cake more than once in a run. */
+export function cakeAgain(n: number): string {
+  if (n === 2) return "You found the birthday cake again! You know Nidhi really well :o";
+  if (n === 3) return "3?? You crazy";
+  return `${n} cakes?!?! Are you Nidhi??`;
+}
 
 export const MISS_LOOK = { color: "#8f8aa8", sprite: BOOT };
 

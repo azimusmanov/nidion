@@ -42,11 +42,11 @@ export const GAME = {
 /** Meters gained per tier. A miss or timeout is 0. */
 /** "nidion" is a secret top tier: it isn't shown in the intro legend. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
-  common: { points: 50, label: "Shrimp", emoji: "🧀" },
-  uncommon: { points: 120, label: "Schooler", emoji: "🐈" },
-  rare: { points: 250, label: "Rare", emoji: "🫐" },
-  legendary: { points: 400, label: "Deep Cut", emoji: "🫀" },
-  nidion: { points: 700, label: "One in a Nidion", emoji: "🎂" },
+  common: { points: 10, label: "Shrimp", emoji: "🧀" },
+  uncommon: { points: 30, label: "Schooler", emoji: "🐕" },
+  rare: { points: 60, label: "Rare", emoji: "🫀" },
+  legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },
+  nidion: { points: 100, label: "One in a Nidion", emoji: "🎂" },
 };
 export const MISS_EMOJI = "⬛";
 
@@ -223,9 +223,11 @@ export const PROMPTS: Prompt[] = [
     question: "Name someone tagged on Nidhi's spam account",
     answers: people("spam", {
       // Plankton
-      common: ["Azim", "Tomas", "Leila", "Natalie", "Harika", "Pranav"],
+      common: ["Azim Usmanov", "Tomas Castillo", "Leila Nehra", "Natalie", "Harika Nareddy", "Pranav Neuprane"],
       uncommon: [
-        "Josh", "Shayan", "Syd", "Ali", "Phillip Jenouri", "Reid", "Mohammed", "Caitlyn", "Isabella",
+        "Josh", "Shayan",
+        { name: "Siddharth Agrawal", aliases: ["Syd", "Sid", "Sidd", "Siddarth", "Sidharth", "Siddharth Agarwal"] },
+        "Ali", "Phillip Jenouri", "Reid", "Mohammed", "Caitlyn", "Isabella",
         "Ethan Weingust",
       ],
       rare: [
@@ -239,7 +241,7 @@ export const PROMPTS: Prompt[] = [
       ],
       // Deep Cut
       legendary: [
-        "Kevin Huo", "Haley", "Ivy", "Santos", "Atu", "Vasan", "Sophie Morie",
+        "Kevin Huo", { name: "Halley Liu", aliases: ["Haley", "Haley Liu"] }, "Ivy Li", "Santos", "Atu", "Vasan", "Sophie Morie",
         "Alan Zhang", "Elliot", "Christian Manabat", "Matt Xu", "Rayhan", "Lakshya", "Lara",
         "Reyan Datta", "Luke Brooks", "Shriyans", "Sebastian Hesser",
         { name: "Nikolas Camacho", aliases: ["Niko Camacho", "Niko"] }, "Arre",
@@ -261,7 +263,7 @@ export const PROMPTS: Prompt[] = [
         "Grace Zeng", "Daniel Kim", "Julia Zhao", "Katia", "Ankita", "Nila Sen",
       ],
       // One in a Nidion (secret tier)
-      nidion: [{ name: "Ragu", note: "Family Ties" }],
+      nidion: [{ name: "Raghu Thirthamattur", aliases: ["Ragu"], note: "Family Ties" }],
     }),
   },
 ];

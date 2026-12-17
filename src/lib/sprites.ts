@@ -32,52 +32,95 @@ export const GOOSE: Sprite = {
   colors: { k: "#1c1a24", w: "#f3efe6", n: "#3b3744", d: "#26222e", b: "#6f6155", B: "#9a8a76", c: "#e4d9c6" },
 };
 
-/** Legendary tier. */
-export const GOLDEN_GOOSE: Sprite = {
-  rows: GOOSE_ROWS,
-  colors: { k: "#a86b12", w: "#fff6c9", n: "#7a4a0a", d: "#8a5a10", b: "#e0a52a", B: "#ffd45c", c: "#fff0a8" },
+/** Common tier: 🧀, drawn as a clear jelly cheese squishy with dimpled holes. */
+export const CHEESE: Sprite = {
+  rows: [
+    "...oooooooooo...",
+    "..oTTThhTTTTTo..",
+    ".oTThhTTTTdTTTo.",
+    "oTTTTTTTTTTTTTTo",
+    "oFFFFFFFFFFFFFSo",
+    "ohFFdDFFFFFFFSSo",
+    "ohFFddFFFFdDFSSo",
+    "oFFFFFFFFFddFSSo",
+    "oFFFFFFdDFFFFSSo",
+    "oFdDFFFddFFFFSSo",
+    "oFddFFFFFFFdDSSo",
+    "oFFFFFFFFFFddSSo",
+    ".oSSSSSSSSSSSSo.",
+    "..oooooooooooo..",
+  ],
+  colors: {
+    o: "rgba(214,190,112,0.95)",
+    T: "rgba(255,246,196,0.95)",
+    F: "rgba(255,230,140,0.9)",
+    S: "rgba(236,196,96,0.92)",
+    d: "rgba(196,150,52,0.85)",
+    D: "rgba(255,252,228,0.95)",
+    h: "#ffffff",
+  },
 };
 
-/** Common tier. */
-export const PERCH: Sprite = {
+/** Uncommon tier: 🐕 Mando. */
+export const DOG: Sprite = {
   rows: [
-    "......d.d.d......",
-    ".....ddddddd.....",
-    "t..ddYYdYYdYYdd..",
-    "tt.dYYYdYYdYYYekd",
-    "tttdyyydyydyyyyyy",
-    "tt.dyyyyyyyyyyyd.",
-    "t...ddyyyyyyydd..",
-    "......o....o.....",
+    "...........ee.....",
+    "..........eBBe....",
+    "..........BBkBB...",
+    "..........BBBmmmn.",
+    "t.........cBBmm...",
+    ".t..BBBBBBcBBb....",
+    "..tBBBBBBBBBBb....",
+    "...BBBBBBBBBBb....",
+    "...bBbbbbbbbBb....",
+    "...B.B.....B.B....",
+    "...B.B.....B.B....",
+    "...k.k.....k.k....",
   ],
-  colors: { d: "#4b5e2a", Y: "#c8b842", y: "#eadf96", t: "#d9773a", o: "#e8743a", e: "#111111", k: "#c8b842" },
+  colors: { B: "#a5683a", b: "#7a4a26", e: "#5e3519", k: "#2a1a10", n: "#1a1110", m: "#d6a36f", t: "#8a5530", c: "#d94b4b" },
 };
 
-/** Uncommon tier. */
-export const CRAYFISH: Sprite = {
+/** Rare tier: 🫀. */
+export const HEART: Sprite = {
   rows: [
-    "...............a.a",
-    "............a.a...",
-    "t............RRCCC",
-    "tt.SsSsRRRRRRRR.CC",
-    "ttSSSSSRRRRRRRe.CC",
-    "tt.SsSsRRRRRRRRCCC",
-    "t......l.l.l.l....",
+    "...aa.vv.aa...",
+    "...aa.vv.aa...",
+    "...aaAvvAaa...",
+    "..rRRRRRRRRr..",
+    ".rRRhRRRRRRRr.",
+    ".rRhRRRRRdRRr.",
+    "rRRRRRRRdRRRRr",
+    "rRRRRRRdRRRRRr",
+    ".rRRRRRdRRRRr.",
+    ".rRRRRRRdRRr..",
+    "..rRRRRRRRr...",
+    "...rRRRRRr....",
+    "....rRRRr.....",
+    ".....rRr......",
   ],
-  colors: { t: "#d9744a", S: "#c4553a", s: "#8e3324", R: "#b8452f", C: "#e2643f", l: "#7a2c1f", a: "#d98b6a", e: "#111111" },
+  colors: { a: "#e86a6a", A: "#c94a4a", v: "#6a7fd8", R: "#d9363e", r: "#8e1a24", h: "#ff9a9a", d: "#a82430" },
 };
 
-/** Rare tier. */
-export const STURGEON: Sprite = {
+/** Deep Cut tier: 🫐, the blue nut. */
+export const BLUEBERRY: Sprite = {
   rows: [
-    "T......d.d.d.d.d.d........",
-    "TT...gggggggggggggggggg...",
-    ".TTggGGGGGGGGGGGGGGGGGGgg.",
-    "TTTgGGGGGGGGGGGGGGGGGGGeGss",
-    ".TTgllllllllllllllllllllgs.",
-    "T....gglllllllllllllgg.b.b.",
+    "......gg......",
+    ".....gGGg.....",
+    "......gg......",
+    ".ppppp..ppppp.",
+    "pPhPPPppPhPPPp",
+    "pPPPPPppPPPPPp",
+    "pPPcPPppPPcPPp",
+    "pPPPPPppPPPPPp",
+    "pPPPpppppPPPPp",
+    ".pppPhPPPpppp.",
+    "...pPPPPPp....",
+    "...pPPcPPp....",
+    "...pPPPPPp....",
+    "...pPPPPPp....",
+    "....ppppp.....",
   ],
-  colors: { T: "#5c5578", d: "#2e2a40", g: "#4a4560", G: "#8a84a8", l: "#c8c3db", e: "#111111", s: "#6f6890", b: "#3a3550" },
+  colors: { p: "#2b2a6b", P: "#4f56b8", h: "#a6b4ff", c: "#1c1a45", g: "#4f9a4a", G: "#7fd06a" },
 };
 
 /** "One in a Nidion" secret tier. */

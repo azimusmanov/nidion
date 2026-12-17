@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME, MISS_EMOJI, PROMPTS, TIERS, shareText, type Answer, type Tier } from "@/data/prompts";
 import { matchAnswer } from "@/lib/match";
-import { MISS_LOOK, RANKS, TIER_LOOK, rankIndex } from "@/lib/theme";
+import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
 import Scene from "./Scene";
@@ -22,7 +22,6 @@ interface RoundResult {
 const TOTAL_MS = GAME.secondsPerPrompt * 1000;
 /** Best possible total: the rarest answer on every question. */
 const MAX_DEPTH = PROMPTS.reduce((sum, p) => sum + Math.max(...p.answers.map((a) => TIERS[a.tier].points)), 0);
-const TIER_ORDER: Tier[] = ["nidion", "legendary", "rare", "uncommon", "common"];
 const fmt = (n: number) => n.toLocaleString("en-US");
 
 export default function Game() {
@@ -129,6 +128,7 @@ export default function Game() {
     setPhase("playing");
   }
 
+  const cakeCount = results.filter((r) => r.answer?.tier === "nidion").length;
   const lastColor = last ? (last.answer ? TIER_LOOK[last.answer.tier].color : MISS_LOOK.color) : "#fff";
   const pulse = phase === "reveal" && last ? { id: results.length, color: lastColor } : null;
 
@@ -258,6 +258,7 @@ export default function Game() {
                   <span>you found {TIER_LOOK[last.answer.tier].creature}</span>
                 </p>
                 <p className="reveal-line">{last.answer.note ?? TIER_LOOK[last.answer.tier].line}</p>
+                {cakeCount > 1 && <p className="reveal-cake">{cakeAgain(cakeCount)}</p>}
               </>
             ) : (
               <>
@@ -276,7 +277,6 @@ export default function Game() {
                 </p>
               </>
             )}
-            <DeepCuts answers={prompt.answers} exclude={last.answer} />
             <div className="dock dock-center">
               <button className="btn btn-outline btn-descend" onClick={next} autoFocus>
                 {index + 1 >= PROMPTS.length ? "Surface ▲" : "Keep diving ▼"}
@@ -367,20 +367,6 @@ function RevealSprite({ sprite, color }: { sprite: Sprite; color: string }) {
   );
 }
 
-function DeepCuts({ answers, exclude }: { answers: Answer[]; exclude: Answer | null }) {
-  const rare = [...answers]
-    .filter((a) => a !== exclude && a.tier !== "nidion") // keep the secret tier secret
-    .sort((a, b) => TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier))
-    .slice(0, 3);
-  if (!rare.length) return null;
-  return (
-    <p className="deep-cuts">
-      <span className="label">Rarest finds</span>
-      {rare.map((a) => a.text).join("  ·  ")}
-    </p>
-  );
-}
-
 function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: number; onReplay: () => void }) {
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
   const myRank = rankIndex(depth / MAX_DEPTH);
@@ -415,7 +401,8 @@ function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: 
   }
 
   return (
-    <section className="done">
+    // wait for the goose to swim back up to the surface before showing the results
+    <section className="done" style={{ ["--delay" as string]: `${(0.7 + Math.min(2.6, depth / 220)).toFixed(2)}s` }}>
       <div className="done-head">
         <p className="label accent">Dive complete</p>
         <p className="total">

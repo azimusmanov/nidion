@@ -32,32 +32,33 @@ export const GOOSE: Sprite = {
   colors: { k: "#1c1a24", w: "#f3efe6", n: "#3b3744", d: "#26222e", b: "#6f6155", B: "#9a8a76", c: "#e4d9c6" },
 };
 
-/** Common tier: 🧀, drawn as a clear jelly cheese squishy with dimpled holes. */
-export const CHEESE: Sprite = {
+/** Common tier: 🪨, drawn as a frosted lavender faceted squishy ball. */
+export const SQUISHY: Sprite = {
   rows: [
-    "...oooooooooo...",
-    "..oTTThhTTTTTo..",
-    ".oTThhTTTTdTTTo.",
-    "oTTTTTTTTTTTTTTo",
-    "oFFFFFFFFFFFFFSo",
-    "ohFFdDFFFFFFFSSo",
-    "ohFFddFFFFdDFSSo",
-    "oFFFFFFFFFddFSSo",
-    "oFFFFFFdDFFFFSSo",
-    "oFdDFFFddFFFFSSo",
-    "oFddFFFFFFFdDSSo",
-    "oFFFFFFFFFFddSSo",
-    ".oSSSSSSSSSSSSo.",
-    "..oooooooooooo..",
+    ".....oooooo.....",
+    "...ooLLLeMMMoo..",
+    "..oLLhLLeMMMMMo.",
+    ".oLhhLLeMeMMMMMo",
+    ".oLhLLeMMMeeMMDo",
+    "oLLLLeMMMMMMeDDo",
+    "oeeeeMMMMMMMMeDo",
+    "oMMMeLLLLLMMMeDo",
+    "oMMeLLLhLLLMMeDo",
+    "oMMeLLLLLLLeeDDo",
+    "oDMMeLLLLLeMMDDo",
+    ".oDMMeeeeeMMDDo.",
+    ".oDDMMMMeMMMDDo.",
+    "..oDDDMMeMDDDo..",
+    "...ooDDDeDDDoo..",
+    ".....oooooo.....",
   ],
   colors: {
-    o: "rgba(214,190,112,0.95)",
-    T: "rgba(255,246,196,0.95)",
-    F: "rgba(255,230,140,0.9)",
-    S: "rgba(236,196,96,0.92)",
-    d: "rgba(196,150,52,0.85)",
-    D: "rgba(255,252,228,0.95)",
-    h: "#ffffff",
+    o: "rgba(112,104,160,0.95)",
+    L: "rgba(200,194,234,0.93)",
+    M: "rgba(164,156,208,0.92)",
+    D: "rgba(128,120,180,0.93)",
+    e: "rgba(222,217,248,0.95)",
+    h: "#f6f4ff",
   },
 };
 

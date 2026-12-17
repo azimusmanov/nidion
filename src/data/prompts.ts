@@ -42,7 +42,7 @@ export const GAME = {
 /** Meters gained per tier. A miss or timeout is 0. */
 /** "nidion" is a secret top tier: it isn't shown in the intro legend. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
-  common: { points: 10, label: "Shrimp", emoji: "🧀" },
+  common: { points: 10, label: "Shrimp", emoji: "🪨" },
   uncommon: { points: 30, label: "Schooler", emoji: "🐕" },
   rare: { points: 60, label: "Rare", emoji: "🫀" },
   legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },

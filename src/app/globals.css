@@ -477,6 +477,56 @@ input {
   overflow-wrap: anywhere;
 }
 
+.suggest {
+  --b: var(--teal);
+  align-self: center;
+  margin: 0 auto 10px;
+  padding: 10px 18px;
+  background: rgba(10, 18, 44, 0.94);
+  box-shadow:
+    0 calc(-1 * var(--px)) 0 0 var(--b),
+    0 var(--px) 0 0 var(--b),
+    calc(-1 * var(--px)) 0 0 0 var(--b),
+    var(--px) 0 0 0 var(--b);
+  text-align: center;
+  max-width: calc(100% - 24px);
+  animation: drop-in 0.25s steps(4) both;
+}
+
+.suggest p {
+  margin: 0;
+}
+
+.suggest-main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 22px;
+  line-height: 1.1;
+}
+
+.suggest-from {
+  color: var(--muted);
+}
+
+.suggest-arrow {
+  color: #f4efff;
+}
+
+.suggest-to {
+  color: var(--teal);
+}
+
+.suggest-sub {
+  margin-top: 4px !important;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
 .dock-row {
   display: flex;
   align-items: center;

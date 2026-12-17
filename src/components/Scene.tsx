@@ -5,7 +5,7 @@
 // a long dive down to the lakebed. The camera follows the goose as depth increases.
 
 import { useEffect, useRef } from "react";
-import { BLUEBERRY, CAKE, CHEESE, DOG, GOOSE, HEART, SMALL_FISH, spriteSize, type Sprite } from "@/lib/sprites";
+import { BLUEBERRY, CAKE, SQUISHY, DOG, GOOSE, HEART, SMALL_FISH, spriteSize, type Sprite } from "@/lib/sprites";
 
 export type ScenePhase = "intro" | "playing" | "reveal" | "done";
 
@@ -369,7 +369,7 @@ export default function Scene(props: Props) {
       });
       // the tier emojis drift around at roughly the depth their tier takes you
       const swarm: [Sprite, number, number][] = [
-        [CHEESE, 8, 0.85], [CHEESE, 22, 0.8], [CHEESE, 45, 0.75], [CHEESE, 120, 0.65],
+        [SQUISHY, 8, 0.85], [SQUISHY, 22, 0.8], [SQUISHY, 45, 0.75], [SQUISHY, 120, 0.65],
         [DOG, 30, 0.85], [DOG, 75, 0.75], [DOG, 190, 0.65],
         [HEART, 95, 0.75], [HEART, 160, 0.7], [HEART, 260, 0.65], [HEART, 330, 0.6],
         [BLUEBERRY, 230, 0.7], [BLUEBERRY, 300, 0.7], [BLUEBERRY, 400, 0.6], [BLUEBERRY, 470, 0.6],
@@ -378,7 +378,7 @@ export default function Scene(props: Props) {
       creatures = swarm
         .filter(([, m]) => m < maxDepth)
         .map(([sp, m, a]) => mv(sp, m, sp === DOG ? 5 + r() * 3 : 1.5 + r() * 3, a));
-      creatures.push({ sprite: CHEESE, x: W * 0.72, y: BED - spriteSize(CHEESE).h / 2 + 1, dir: -1, speed: 0, alpha: 0.9 });
+      creatures.push({ sprite: SQUISHY, x: W * 0.72, y: BED - spriteSize(SQUISHY).h / 2 + 1, dir: -1, speed: 0, alpha: 0.9 });
       grass = Array.from({ length: Math.round(W / 6) }, () => ({ x: Math.floor(r() * W), h: 6 + Math.floor(r() * 18), ph: r() * 6 }));
       rocks = Array.from({ length: Math.round(W / 14) }, () => ({ x: Math.floor(r() * W), w: 4 + Math.floor(r() * 9), h: 2 + Math.floor(r() * 4) }));
 

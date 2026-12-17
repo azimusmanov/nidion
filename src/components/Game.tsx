@@ -30,6 +30,8 @@ export default function Game() {
   const [results, setResults] = useState<RoundResult[]>([]);
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
+  /** A typo that's close to a real answer: shown for confirmation instead of auto-submitting. */
+  const [suggest, setSuggest] = useState<{ from: string; to: string } | null>(null);
   const [msLeft, setMsLeft] = useState(TOTAL_MS);
   const lockRef = useRef(false); // prevents double-finish (Enter + timer firing together)
   const missesRef = useRef(0);
@@ -57,10 +59,20 @@ export default function Game() {
   function guess(text: string) {
     if (lockRef.current || !text.trim()) return;
     const match = matchAnswer(text, PROMPTS[index].answers);
+    if (match && match.distance > 0) {
+      // close but not exact: swap in the real answer and ask them to submit again
+      lastGuessRef.current = text.trim();
+      setFeedback(null);
+      setSuggest({ from: text.trim(), to: match.answer.text });
+      setInput(match.answer.text);
+      inputRef.current?.focus();
+      return;
+    }
     if (match) {
       finish(text, match.answer);
       return;
     }
+    setSuggest(null);
     missesRef.current++;
     lastGuessRef.current = text.trim();
     setFeedback(`“${text.trim()}”: no match. try again`);
@@ -79,6 +91,7 @@ export default function Game() {
     missesRef.current = 0;
     lastGuessRef.current = "";
     setFeedback(null);
+    setSuggest(null);
     const deadline = Date.now() + TOTAL_MS;
     setMsLeft(TOTAL_MS);
     inputRef.current?.focus();
@@ -209,9 +222,20 @@ export default function Game() {
                 guess(input);
               }}
             >
-              <p className="dock-feedback" aria-live="polite">
-                {feedback ?? "\u00a0"}
-              </p>
+              {suggest ? (
+                <div className="suggest" aria-live="polite">
+                  <p className="suggest-main">
+                    <span className="suggest-from">“{suggest.from}”</span>
+                    <span className="suggest-arrow">→</span>
+                    <span className="suggest-to">“{suggest.to}”</span>
+                  </p>
+                  <p className="suggest-sub">submit again to confirm · or edit</p>
+                </div>
+              ) : (
+                <p className="dock-feedback" aria-live="polite">
+                  {feedback ?? "\u00a0"}
+                </p>
+              )}
               <div className="dock-row">
                 <TimerRing msLeft={msLeft} />
                 <div className="dock-field">
@@ -221,6 +245,7 @@ export default function Game() {
                     onChange={(e) => {
                       setInput(e.target.value);
                       if (feedback) setFeedback(null);
+                      if (suggest && e.target.value !== suggest.to) setSuggest(null);
                     }}
                     placeholder="type one answer…"
                     autoComplete="off"

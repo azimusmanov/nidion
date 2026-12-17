@@ -37,6 +37,8 @@ export const GAME = {
   subtitle: "a birthday dive for Nidhi",
   secondsPerPrompt: 25,
   shareUrl: "", // leave blank to use the current page URL
+  /** Shows the DEV button for everyone. Set to false before sending the link out. */
+  devMode: true,
 };
 
 /** Meters gained per tier. A miss or timeout is 0. */
@@ -48,7 +50,7 @@ export const TIERS: Record<Tier, { points: number; label: string; emoji: string 
   legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },
   nidion: { points: 100, label: "One in a Nidion", emoji: "🎂" },
 };
-export const MISS_EMOJI = "😭";
+export const MISS_EMOJI = "⬛";
 
 /** What "Copy result" puts on the clipboard. */
 export const shareText = (score: number, grid: string) =>

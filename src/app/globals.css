@@ -1222,22 +1222,38 @@ input {
   position: fixed;
   z-index: 20;
   left: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  writing-mode: vertical-rl;
-  padding: 10px 4px;
-  border: 0;
-  background: rgba(255, 90, 100, 0.75);
-  color: #1a0710;
+  top: 42%;
+  padding: 12px 14px 12px 10px;
+  border: 3px solid #fff36b;
+  border-left: 0;
+  background: #ff2d55;
+  color: #fff;
   font-family: var(--font-ui);
-  font-size: 10px;
-  letter-spacing: 0.2em;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-align: left;
+  box-shadow: 0 0 0 3px #000, 0 0 18px rgba(255, 45, 85, 0.8);
   cursor: pointer;
-  opacity: 0.6;
+  animation: dev-pulse 1.2s steps(2) infinite;
+}
+
+.dev-btn small {
+  display: block;
+  font-size: 9px;
+  font-weight: 400;
+  color: #ffe0e6;
 }
 
 .dev-btn:hover {
-  opacity: 1;
+  background: #ff4f70;
+}
+
+@keyframes dev-pulse {
+  50% {
+    border-color: #fff;
+  }
 }
 
 /* ─── small phones ──────────────────────────────────────── */

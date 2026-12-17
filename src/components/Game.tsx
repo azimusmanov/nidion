@@ -366,7 +366,8 @@ export default function Game() {
             setPhase("done");
           }}
         >
-          DEV
+          🛠 DEV
+          <small>skip to end</small>
         </button>
       )}
     </>

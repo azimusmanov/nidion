@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { GAME, MISS_EMOJI, PROMPTS, TIERS, type Answer, type Tier } from "@/data/prompts";
+import { GAME, MISS_EMOJI, PROMPTS, TIERS, shareText, type Answer, type Tier } from "@/data/prompts";
 import { matchAnswer } from "@/lib/match";
-import { MISS_LOOK, TIER_LOOK, rankFor } from "@/lib/theme";
+import { MISS_LOOK, RANKS, TIER_LOOK, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
 import Scene from "./Scene";
@@ -382,60 +382,134 @@ function DeepCuts({ answers, exclude }: { answers: Answer[]; exclude: Answer | n
 }
 
 function Results({ results, depth, onReplay }: { results: RoundResult[]; depth: number; onReplay: () => void }) {
-  const [copied, setCopied] = useState(false);
-  const rank = rankFor(depth / MAX_DEPTH);
+  const [flash, setFlash] = useState<"" | "copied" | "failed">("");
+  const myRank = rankIndex(depth / MAX_DEPTH);
+  const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
+  const text = shareText(depth, grid);
+  const logMax = TIERS.nidion.points;
+
+  function note(v: "copied" | "failed") {
+    setFlash(v);
+    setTimeout(() => setFlash(""), 2000);
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text);
+      note("copied");
+    } catch {
+      note("failed");
+    }
+  }
 
   async function share() {
-    const url = GAME.shareUrl || window.location.href;
-    const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
-    const text = `${GAME.title.toUpperCase()} 🪿 ${fmt(depth)}m · ${rank}\n${grid}\n${url}`;
     try {
       if (navigator.share) {
         await navigator.share({ text });
         return;
       }
-    } catch {
-      // share sheet cancelled or unsupported, so fall through to copy
+    } catch (e) {
+      if ((e as Error)?.name === "AbortError") return; // user closed the sheet
     }
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* nothing else to try */
-    }
+    copy();
   }
 
   return (
-    <section className="panel done-panel">
-      <p className="label accent">Final depth</p>
-      <p className="total">{fmt(depth)}m</p>
-      <p className="rank">{rank}</p>
-      <ol className="breakdown">
-        {PROMPTS.map((p, i) => {
-          const r = results[i];
-          const look = r?.answer ? TIER_LOOK[r.answer.tier] : MISS_LOOK;
-          return (
-            <li key={p.id} style={{ ["--tier" as string]: look.color }}>
-              <span className="row-sprite">
-                <PixelSprite sprite={look.sprite} scale={2} />
-              </span>
-              <span className="row-text">
-                <span className="row-q">{p.question}</span>
-                <span className="row-a">
-                  {r?.answer ? r.answer.text : r ? "out of air" : "—"}
+    <section className="done">
+      <div className="done-head">
+        <p className="label accent">Dive complete</p>
+        <p className="total">
+          {fmt(depth)}
+          <span className="total-m">m</span>
+        </p>
+        <p className="rank">{RANKS[myRank].title}</p>
+        <p className="done-grid" aria-label="Result grid">
+          {grid}
+        </p>
+      </div>
+
+      <div className="panel done-panel">
+        <p className="done-title">
+          Dive log <span>deeper = rarer</span>
+        </p>
+        <div className="divelog">
+          {[0, 0.25, 0.5, 0.75, 1].map((f) => (
+            <span key={f} className="divelog-grid" style={{ top: `${f * 100}%` }}>
+              {Math.round(f * logMax)}m
+            </span>
+          ))}
+          <div className="divelog-cols">
+            {PROMPTS.map((p, i) => {
+              const r = results[i];
+              const look = r?.answer ? TIER_LOOK[r.answer.tier] : MISS_LOOK;
+              const y = r?.answer ? (r.points / logMax) * 100 : 0;
+              return (
+                <div key={p.id} className="divelog-col" style={{ ["--tier" as string]: look.color }}>
+                  <span className="divelog-line" style={{ height: `${y}%` }} />
+                  <span className={`divelog-sprite${r?.answer ? "" : " miss"}`} style={{ top: `${y}%` }}>
+                    <PixelSprite sprite={look.sprite} scale={2} />
+                  </span>
+                  <span className="divelog-n">{i + 1}</span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <ol className="breakdown">
+          {PROMPTS.map((p, i) => {
+            const r = results[i];
+            const look = r?.answer ? TIER_LOOK[r.answer.tier] : MISS_LOOK;
+            return (
+              <li key={p.id} style={{ ["--tier" as string]: look.color }}>
+                <span className="row-n">{i + 1}</span>
+                <span className="row-text">
+                  <span className="row-q">{p.question}</span>
+                  <span className="row-a">{r?.answer ? r.answer.text : r ? "out of air" : "—"}</span>
                 </span>
-              </span>
-              <span className="row-pts">+{r?.points ?? 0}m</span>
-            </li>
-          );
-        })}
-      </ol>
+                <span className="row-pts">
+                  {r?.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI} +{r?.points ?? 0}m
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
+      <div className="panel done-panel">
+        <p className="done-title">
+          Ranks <span>out of {fmt(MAX_DEPTH)}m</span>
+        </p>
+        <ol className="ranks">
+          {RANKS.map((rk, i) => {
+            const lo = Math.round(rk.from * MAX_DEPTH);
+            const next = RANKS[i + 1];
+            const range = next ? `${fmt(lo)}–${fmt(Math.round(next.from * MAX_DEPTH) - 1)}` : `${fmt(lo)}+`;
+            return (
+              <li
+                key={rk.title}
+                className={i === myRank ? "on" : ""}
+                style={{ ["--tier" as string]: TIER_LOOK[rk.tier].color }}
+              >
+                <span className="ranks-emoji">{TIERS[rk.tier].emoji}</span>
+                <span className="ranks-range">{range}</span>
+                <span className="ranks-text">
+                  <b>{rk.title}.</b> {rk.line}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+
       <div className="done-actions">
-        <button className="btn btn-primary" onClick={share}>
-          {copied ? "Copied!" : "Share"}
+        <button className="btn btn-go" onClick={copy}>
+          {flash === "copied" ? "Copied!" : flash === "failed" ? "Couldn't copy" : "Copy result"}
         </button>
-        <button className="btn btn-outline" onClick={onReplay}>
+        <button className="btn btn-outline" onClick={share}>
+          Share
+        </button>
+        <button className="btn btn-primary btn-wide" onClick={onReplay}>
           Dive again
         </button>
       </div>

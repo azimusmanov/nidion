@@ -42,6 +42,14 @@ const spot: [string, string, string | null][] = [
   ["spam", "jonah k", "Jonah Kim"],
   ["spam", "ragu", "Ragu"],
   ["spam", "Ben OShaughnessy", "Ben O'Shaughnessy"],
+  ["spam", "phillip", "Phillip Jenouri"],
+  ["spam", "christian n word", "Christian Edwards"],
+  ["hrchat", "nahh", "nahh"],
+  ["hrchat", "nah", "nah"],
+  ["hrchat", "yall", "y'all"],
+  ["hrchat", "blueberry nut", "blue nut"],
+  ["hrchat", "ur", "ur"],
+  ["hrchat", "hello", null],
 ];
 console.log("\nspot checks");
 for (const [id, guess, expected] of spot) {

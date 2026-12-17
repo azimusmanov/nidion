@@ -42,13 +42,17 @@ export const GAME = {
 /** Meters gained per tier. A miss or timeout is 0. */
 /** "nidion" is a secret top tier: it isn't shown in the intro legend. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
-  common: { points: 50, label: "Plankton", emoji: "🟦" },
-  uncommon: { points: 120, label: "Uncommon", emoji: "🟩" },
-  rare: { points: 250, label: "Rare", emoji: "🟪" },
-  legendary: { points: 400, label: "Deep Cut", emoji: "🟨" },
+  common: { points: 50, label: "Shrimp", emoji: "🧀" },
+  uncommon: { points: 120, label: "Schooler", emoji: "🐈" },
+  rare: { points: 250, label: "Rare", emoji: "🫐" },
+  legendary: { points: 400, label: "Deep Cut", emoji: "🫀" },
   nidion: { points: 700, label: "One in a Nidion", emoji: "🎂" },
 };
 export const MISS_EMOJI = "⬛";
+
+/** What "Copy result" puts on the clipboard. */
+export const shareText = (score: number, grid: string) =>
+  `Nidion 🎂\n${score}\n\n${grid}\n\n🎉 Happy 20th Birthday Nidhi! 🎉`;
 
 // ─── people lists ───────────────────────────────────────────
 //
@@ -109,6 +113,11 @@ function people(label: string, tiers: Partial<Record<Tier, PersonEntry[]>>): Ans
     }
   }
   return out.filter((a) => !unreachable.has(a));
+}
+
+/** Shorthand for a plain list of answers that share a tier. */
+function tier(t: Tier, list: (string | Omit<Answer, "tier">)[]): Answer[] {
+  return list.map((a) => (typeof a === "string" ? { text: a, tier: t } : { ...a, tier: t }));
 }
 
 export const PROMPTS: Prompt[] = [
@@ -177,13 +186,35 @@ export const PROMPTS: Prompt[] = [
     ],
   },
   {
-    // TODO: real class list
-    id: "classes",
-    question: "Name a class Nidhi has taken",
+    // From the last ~2 weeks of the HR chat (~1,300 of her texts). Counts in comments.
+    id: "hrchat",
+    question: "Name a word, abbreviation, or phrase Nidhi texts in the HR chat",
+    hint: "said 3+ times",
     answers: [
-      { text: "Placeholder Class A", tier: "common" },
-      { text: "Placeholder Class B", tier: "uncommon" },
-      { text: "Placeholder Class C", tier: "rare" },
+      // Shrimp
+      ...tier("common", [
+        "bro", "ur", "js", { text: "y'all", aliases: ["u guys", "you guys"] }, "nah", "tho", "rn",
+        "lol", "need to", "imma", "okok", "actually", "idk", "cuz",
+        "mexican mango", // boosted (trending)
+      ]),
+      // Schooler
+      ...tier("uncommon", ["bruh", "pls", "should I", "tmrw", "chill", "sum", { text: "shii", aliases: ["shi"] }, "nahh", "bc"]),
+      // Rare
+      ...tier("rare", [
+        "wtf", "lock in", "lowk", "aww", "anyway", "alr", { text: "bihh", aliases: ["bih"] }, "I js",
+        "fkn", "btw", "loll", { text: "yess", aliases: ["yes"] }, "I'm dead", "chud", "oh nahh",
+        "brodie", "prolly", "my mom",
+      ]),
+      // Deep Cut
+      ...tier("legendary", [
+        "omg", "ig", { text: "yuhh", aliases: ["yuh"] }, "hehehe", "genuinely", "rly", "ur a", "ion",
+        { text: "fahh", aliases: ["fah"] }, "ur right", "I'm so fucked", "lit", "geek", "plss",
+        "come over", "he hates", "cheat sheet", "mommy", "tf", "tn", "dam", "or sum",
+        { text: "brawll", aliases: ["brawl"] }, "monkey", "fade", "survive", "horrible", "know shit",
+        "ur gonna", "take it for me", "js write on my hand",
+      ]),
+      // One in a Nidion
+      { text: "blue nut", aliases: ["blueberry nut", "blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
     ],
   },
   {
@@ -194,11 +225,12 @@ export const PROMPTS: Prompt[] = [
       // Plankton
       common: ["Azim", "Tomas", "Leila", "Natalie", "Harika", "Pranav"],
       uncommon: [
-        "Josh", "Shayan", "Syd", "Ali", "Phillip", "Reid", "Mohammed", "Caitlyn", "Isabella",
+        "Josh", "Shayan", "Syd", "Ali", "Phillip Jenouri", "Reid", "Mohammed", "Caitlyn", "Isabella",
         "Ethan Weingust",
       ],
       rare: [
-        "Henry", "Tate", "Avantika", "Cheryl", "Christian Edwards", "Mattia", "Simran", "Arjun",
+        "Henry", "Tate", "Avantika", "Cheryl",
+        { name: "Christian Edwards", aliases: ["Christian", "Christian N word"] }, "Mattia", "Simran", "Arjun",
         "Wanhan", "Jamie", "Selina", "Brian", "Pranith", "Jaden", "Nathan Miller", "Charlie",
         "Sean Qin", "Jovana", "Rohit", { name: "Nathan R", aliases: ["Brick"] }, "Manash", "Alberto",
         "Conrad", "Takeshi", "Milo", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },

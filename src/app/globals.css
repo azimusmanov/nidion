@@ -695,20 +695,41 @@ input {
 
 /* ─── results ───────────────────────────────────────────── */
 
-.done-panel {
-  --b: var(--gold);
+.done {
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.done-head {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 12px 14px;
+  background: rgba(10, 18, 44, 0.72);
+  box-shadow: 0 0 0 var(--px) rgba(10, 18, 44, 0.72);
 }
 
 .total {
   margin: 0;
   font-family: var(--font-ui);
-  font-size: clamp(44px, 14vw, 68px);
+  font-size: clamp(56px, 19vw, 92px);
   line-height: 1;
   font-weight: 700;
-  color: var(--teal);
-  text-shadow: 0 4px 0 #1b4f66, 0 0 18px rgba(127, 214, 230, 0.4);
+  color: #f4efff;
+  text-shadow: -3px 0 0 rgba(255, 122, 217, 0.55), 3px 0 0 rgba(127, 214, 230, 0.55), 0 0 24px rgba(127, 214, 230, 0.3);
   font-variant-numeric: tabular-nums;
+}
+
+.total-m {
+  font-size: 0.32em;
+  margin-left: 4px;
+  color: var(--teal);
+  text-shadow: none;
 }
 
 .rank {
@@ -720,13 +741,134 @@ input {
   color: var(--gold);
 }
 
+.done-grid {
+  margin: 2px 0 0;
+  font-size: 22px;
+  letter-spacing: 4px;
+  line-height: 1;
+}
+
+.done-panel {
+  --b: var(--purple-hi);
+  gap: 12px;
+}
+
+.done-title {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--teal);
+}
+
+.done-title::after {
+  content: "";
+  flex: 1;
+  border-bottom: 2px dashed rgba(196, 155, 255, 0.25);
+  transform: translateY(-3px);
+}
+
+.done-title span {
+  font-size: 9px;
+  color: var(--muted);
+}
+
+/* dive log: one dropline per question, creature at its depth */
+.divelog {
+  position: relative;
+  height: 190px;
+  margin: 6px 0 22px 36px;
+  background: linear-gradient(#1d3d6b, #0b1736);
+  border-top: 2px solid #7fd6e6;
+}
+
+.divelog-grid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  font-family: var(--font-ui);
+  font-size: 8px;
+  color: var(--muted);
+  text-indent: -36px;
+  line-height: 0;
+}
+
+.divelog-cols {
+  position: absolute;
+  inset: 0 6px;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.divelog-col {
+  position: relative;
+}
+
+.divelog-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 2px;
+  transform: translateX(-1px);
+  background: linear-gradient(transparent, var(--tier));
+  opacity: 0.8;
+}
+
+.divelog-sprite {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 4px var(--tier));
+  animation: bob 2.4s ease-in-out infinite;
+}
+
+.divelog-col:nth-child(2n) .divelog-sprite {
+  animation-delay: -1.2s;
+}
+
+.divelog-sprite svg {
+  display: block;
+  max-width: 34px;
+  height: auto;
+}
+
+.divelog-sprite.miss {
+  transform: translate(-50%, -100%);
+  filter: none;
+  opacity: 0.7;
+  animation: none;
+}
+
+.divelog-n {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -18px;
+  text-align: center;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  color: var(--muted);
+}
+
+@keyframes bob {
+  50% {
+    margin-top: -3px;
+  }
+}
+
 .breakdown {
   list-style: none;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   text-align: left;
 }
 
@@ -734,21 +876,16 @@ input {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 7px 10px;
+  padding: 6px 10px;
   background: var(--panel-2);
   border-left: 4px solid var(--tier);
 }
 
-.row-sprite {
-  width: 54px;
-  flex: none;
-  display: flex;
-  justify-content: center;
-}
-
-.row-sprite svg {
-  max-width: 54px;
-  height: auto;
+.row-n {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  color: var(--muted);
+  width: 10px;
 }
 
 .row-text {
@@ -776,21 +913,73 @@ input {
 }
 
 .row-pts {
+  flex: none;
   color: var(--tier);
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.ranks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ranks li {
+  display: grid;
+  grid-template-columns: 24px 74px 1fr;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  opacity: 0.55;
+}
+
+.ranks li.on {
+  opacity: 1;
+  background: var(--panel-2);
+  box-shadow: inset 3px 0 0 var(--tier);
+}
+
+.ranks-emoji {
+  font-size: 16px;
+}
+
+.ranks-range {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  color: var(--tier);
+}
+
+.ranks-text {
+  font-size: 18px;
+  line-height: 1.05;
+}
+
+.ranks-text b {
+  font-weight: normal;
+  color: var(--tier);
 }
 
 .done-actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-top: 6px;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding-bottom: 8px;
 }
 
 .done-actions .btn {
-  padding-inline: 8px;
+  margin: 4px;
+  height: 52px;
+  padding: 0 18px;
   font-size: 13px;
+}
+
+.done-actions .btn-wide {
+  grid-column: 1 / -1;
 }
 
 /* ─── small phones ──────────────────────────────────────── */

@@ -6,6 +6,15 @@ import { matchAnswer } from "@/lib/match";
 import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
+import {
+  STANDINGS_ARE_SAMPLE,
+  getStandings,
+  loadName,
+  placePlayer,
+  saveName,
+  submitScore,
+  type Standing,
+} from "@/lib/leaderboard";
 import Scene from "./Scene";
 import {
   FRESH,
@@ -49,6 +58,7 @@ export default function Game() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgressState] = useState<Progress>(FRESH);
   const [dev, setDev] = useState(false);
+  const [name, setName] = useState("");
   useKeyboardInset();
 
   function setProgress(p: Progress) {
@@ -61,6 +71,7 @@ export default function Game() {
     const p = loadProgress();
     setProgressState(p);
     setDev(devEnabled());
+    setName(loadName());
     if (outOfDives(p) && p.last) {
       setResults(restore(p.last));
       setIndex(PROMPTS.length - 1);
@@ -153,8 +164,11 @@ export default function Game() {
     setPhase(preview as Phase);
   }, []);
 
+  const playerName = name.trim();
+
   function start() {
-    if (outOfDives(progress)) return;
+    if (outOfDives(progress) || !playerName) return;
+    saveName(playerName);
     setProgress({ ...progress, started: progress.started + 1 });
     setResults([]);
     setIndex(0);
@@ -165,6 +179,7 @@ export default function Game() {
   function next() {
     if (index + 1 >= PROMPTS.length) {
       setProgress({ ...progress, last: serialize(results) });
+      void submitScore({ name: playerName || "You", depth });
       setPhase("done");
       return;
     }
@@ -228,7 +243,37 @@ export default function Game() {
                   </li>
                 ))}
               </ul>
-              <button className="btn btn-primary" onClick={start} autoFocus disabled={outOfDives(progress)}>
+              {!outOfDives(progress) && (
+                <form
+                  className="name-field"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    start();
+                  }}
+                >
+                  <label className="label" htmlFor="player-name">
+                    Who&apos;s diving?
+                  </label>
+                  <input
+                    id="player-name"
+                    className="name-input"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="your name"
+                    maxLength={24}
+                    autoComplete="nickname"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    enterKeyHint="go"
+                  />
+                </form>
+              )}
+              <button
+                className="btn btn-primary"
+                onClick={start}
+                autoFocus
+                disabled={outOfDives(progress) || !playerName}
+              >
                 {outOfDives(progress) ? "No dives left" : progress.started ? "Dive again ▼" : "Dive in ▼"}
               </button>
             </section>
@@ -345,6 +390,7 @@ export default function Game() {
         {phase === "done" && (
           <Results
             results={results}
+            name={playerName}
             depth={depth}
             replays={replaysLeft(progress)}
             revealed={progress.revealed}
@@ -452,6 +498,7 @@ function RevealSprite({ sprite, color }: { sprite: Sprite; color: string }) {
 
 function Results({
   results,
+  name,
   depth,
   replays,
   revealed,
@@ -459,6 +506,7 @@ function Results({
   onReveal,
 }: {
   results: RoundResult[];
+  name: string;
   depth: number;
   replays: number;
   revealed: boolean;
@@ -472,6 +520,15 @@ function Results({
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
   const logMax = TIERS.nidion.points;
+  const [board, setBoard] = useState<Standing[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    getStandings().then((b) => live && setBoard(b));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const standings = board ? placePlayer(board, { name: name || "You", depth }) : [];
 
   function note(v: "copied" | "failed") {
     setFlash(v);
@@ -573,6 +630,28 @@ function Results({
               </li>
             );
           })}
+        </ol>
+      </div>
+
+      <div className="panel done-panel">
+        <p className="done-title">
+          Current standings <span>{STANDINGS_ARE_SAMPLE ? "sample data" : "best dives"}</span>
+        </p>
+        <ol className="standings">
+          {standings.map((r, i) => (
+            <li
+              key={`${r.name}-${i}`}
+              className={`${r.you ? "you" : ""}${r.rank <= 3 ? ` top top-${r.rank}` : ""}`}
+              style={{ ["--d" as string]: `${i * 0.05}s` }}
+            >
+              <span className="standings-rank">{r.rank}</span>
+              <span className="standings-name">
+                {r.name}
+                {r.you && <em> · you</em>}
+              </span>
+              <span className="standings-depth">{fmt(r.depth)}m</span>
+            </li>
+          ))}
         </ol>
       </div>
 

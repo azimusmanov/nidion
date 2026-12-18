@@ -1,7 +1,8 @@
 "use client";
 
-// The whole world is one low-res canvas (3–4 CSS px per pixel) scaled up with hard edges.
-// From top to bottom: dusk sky, Kellogg Global Hub on the Lakefill, the lagoon, then
+// The whole world is one low-res canvas (3 CSS px per pixel, 4 on huge screens) scaled up
+// with hard edges. From top to bottom: a blue/green afternoon sky with a big yellow sun,
+// Kellogg Global Hub on the Lakefill, the lagoon, then
 // a long dive down to the lakebed. The camera follows the goose as depth increases.
 
 import { useEffect, useRef } from "react";
@@ -48,20 +49,22 @@ function bands(stops: [number, string][], n: number): Uint32Array {
   return out;
 }
 
+// Nidhi's colors: blue up top, sliding through aqua and mint into a warm sunny horizon.
 const SKY = bands(
   [
-    [0, "#4f417f"],
-    [0.3, "#8a76c2"],
-    [0.55, "#c99cd0"],
-    [0.8, "#f0b7c4"],
-    [1, "#f9d6c4"],
+    [0, "#173f7a"],
+    [0.28, "#2f74b8"],
+    [0.52, "#56aed6"],
+    [0.72, "#8fd6d6"],
+    [0.88, "#c6edcc"],
+    [1, "#f2f4bc"],
   ],
-  14,
+  22,
 );
 const WATER = bands(
   [
-    [0, "#9d8cc0"],
-    [0.003, "#4f6f9f"],
+    [0, "#8fd0d0"],
+    [0.003, "#4f7f9f"],
     [0.012, "#2f5a88"],
     [0.07, "#1f4672"],
     [0.25, "#163659"],
@@ -135,7 +138,7 @@ function renderBuilding(bw: number, bh: number): HTMLCanvasElement {
     g.fillStyle = col;
     g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
   };
-  const GLASS = ["#1d3a5f", "#2c5a88", "#4a80ae", "#7fa9d0", "#b9c3e4", "#dccfe9"];
+  const GLASS = ["#164660", "#21698a", "#3592ad", "#5fbcc8", "#9fe0da", "#e0f7ee"];
   const WARM = "#ffd27a";
   const WARM2 = "#f0a95a";
   const SLAB = "#e6ecf3";
@@ -154,15 +157,15 @@ function renderBuilding(bw: number, bh: number): HTMLCanvasElement {
     const fy = (y - wingTop) / (bh - wingTop);
     for (let x = 0; x < wingW; x++) {
       let col: string;
-      if (y >= bh - 3) col = hash(x, 3) < 0.6 ? WARM : "#2a3c5c";
-      else if (k === 0) col = (Math.floor((y - wingTop) / 3) % 3 === 0) ? "#c9d2e0" : "#1a2a45";
-      else if (x % 3 === 0) col = "#22365a";
+      if (y >= bh - 3) col = hash(x, 3) < 0.6 ? WARM : "#1d4658";
+      else if (k === 0) col = (Math.floor((y - wingTop) / 3) % 3 === 0) ? "#d3e6ea" : "#153a4c";
+      else if (x % 3 === 0) col = "#1a4256";
       else if (hash(Math.floor(x / 3), Math.floor((y - wingTop) / 3)) < 0.16) col = k === 2 ? WARM2 : WARM;
       else {
-        // sky reflection on the glass, dithered from lavender (top) to deep blue
+        // sky reflection on the glass, dithered from pale aqua (top) to deep blue
         const v = (1 - fy) * 3 + ((x + y * 2) % 37 < 3 ? 1 : 0);
         const idx = clamp(Math.floor(v + BAYER[(y & 3) * 4 + (x & 3)] - 0.5), 0, 3);
-        col = ["#27456f", "#365c8c", "#5578a8", "#8f8fc0"][idx];
+        col = ["#1f4e6c", "#2b7193", "#4a9fb8", "#94d8d4"][idx];
       }
       set(x, y, col);
     }
@@ -177,8 +180,8 @@ function renderBuilding(bw: number, bh: number): HTMLCanvasElement {
       if (y === podTop) col = SLAB;
       else if (y === podTop + 1) col = "#7f8ba2";
       else if (y === bh - 1) col = "#101a2c";
-      else if ((x - x0) % 3 === 0) col = "#15223a";
-      else col = hash(x, 1) < 0.55 ? (y % 2 ? WARM : WARM2) : "#22365a";
+      else if ((x - x0) % 3 === 0) col = "#123446";
+      else col = hash(x, 1) < 0.55 ? (y % 2 ? WARM : WARM2) : "#1a4256";
       set(x, y, col);
     }
   }
@@ -274,9 +277,11 @@ export default function Scene(props: Props) {
       bw = 0,
       bh = 0;
     let trees = new Int16Array(0);
+    let hills = new Int16Array(0);
+    let glint!: HTMLCanvasElement;
+    const sunPos = { x: 0, y: 0 };
     let lamps: number[] = [];
     let clouds: Cloud[] = [];
-    let stars: { x: number; y: number; ph: number }[] = [];
     let snow: { x: number; y: number; s: number; ph: number }[] = [];
     let fish: Mover[] = [];
     let creatures: Mover[] = [];
@@ -293,8 +298,8 @@ export default function Scene(props: Props) {
     let initialized = false;
 
     function makeCloud(r: () => number): Cloud {
-      const w = 18 + Math.floor(r() * 28);
-      const h = 7 + Math.floor(r() * 4);
+      const w = 22 + Math.floor(r() * 36);
+      const h = 8 + Math.floor(r() * 6);
       const c = document.createElement("canvas");
       c.width = w;
       c.height = h;
@@ -307,7 +312,7 @@ export default function Scene(props: Props) {
         for (let x = 0; x < w; x++) {
           if (!blobs.some((b) => (x - b.cx) ** 2 + ((y - b.cy) * 1.5) ** 2 <= b.rad * b.rad)) continue;
           const fy = y / h;
-          g.fillStyle = fy > 0.8 ? "#b99bd0" : fy > 0.55 ? "#e8bfd6" : "#fde7ee";
+          g.fillStyle = fy > 0.8 ? "#9fcfe0" : fy > 0.55 ? "#dff3f4" : "#ffffff";
           g.fillRect(x, y, 1, 1);
         }
       return { c, w, x: r() * W, y: Math.round(SURF * (0.08 + r() * 0.42)), speed: 0.6 + r() * 1.4 };
@@ -316,7 +321,7 @@ export default function Scene(props: Props) {
     function layout() {
       const cw = window.innerWidth;
       const ch = window.innerHeight;
-      PX = cw < 560 ? 3 : 4;
+      PX = cw > 2200 ? 4 : 3;
       W = Math.ceil(cw / PX);
       H = Math.ceil(ch / PX);
       canvas.width = W;
@@ -329,20 +334,27 @@ export default function Scene(props: Props) {
       SURF = Math.round(H * 0.6);
       const maxDepth = propsRef.current.maxDepth;
       BED = Math.round(wy(maxDepth) + 36);
-      bw = clamp(Math.round(W * 0.9), 110, 290);
-      bh = clamp(Math.round(bw * 0.36), 46, Math.min(84, Math.round(H * 0.32)));
+      bw = clamp(Math.round(W * 0.9), 110, 390);
+      bh = clamp(Math.round(bw * 0.36), 46, Math.min(112, Math.round(H * 0.3)));
       bx = Math.round((W - bw) / 2 + W * 0.03);
       building = renderBuilding(bw, bh);
+      sunPos.x = Math.round(bx + bw * 0.84);
+      sunPos.y = Math.round(SURF - 4 - bh * 0.98);
+      glint = document.createElement("canvas");
+      glint.width = bw;
+      glint.height = bh;
 
       const r = mulberry32(7);
       const n1 = r() * 10;
+      hills = new Int16Array(W);
+      for (let x = 0; x < W; x++)
+        hills[x] = Math.round(12 + 6 * Math.sin(x * 0.035 + n1) + 4 * Math.sin(x * 0.09 + n1 * 3));
       trees = new Int16Array(W);
       for (let x = 0; x < W; x++)
         trees[x] = Math.round(5 + 3 * Math.sin(x * 0.21 + n1) + 2 * Math.sin(x * 0.57 + n1 * 2) + r() * 1.5);
       lamps = [];
       for (let x = 5; x < W; x += 13 + Math.floor(r() * 7)) lamps.push(x);
       clouds = Array.from({ length: Math.ceil(W / 70) + 2 }, () => makeCloud(r));
-      stars = Array.from({ length: 18 }, () => ({ x: r() * W, y: r() * SURF * 0.3, ph: r() * 6 }));
 
       const depthSpan = BED - SURF;
       snow = Array.from({ length: Math.round((W * depthSpan) / 650) }, () => ({
@@ -471,23 +483,33 @@ export default function Scene(props: Props) {
 
       // ── above water
       if (cy < SURF + 4) {
-        for (const s of stars) {
-          ctx.fillStyle = `rgba(255,248,255,${0.35 + 0.35 * Math.sin(t * 1.7 + s.ph)})`;
-          ctx.fillRect(Math.round(s.x), sy(s.y), 1, 1);
+        // big yellow sun in the back, peeking over the hub, with slowly turning pixel rays
+        const sunR = clamp(Math.round(bh * 0.34), 12, 30);
+        const sunX = sunPos.x;
+        const sunY = sunPos.y;
+        const breathe = Math.sin(t * 0.9) * 1.2;
+        disc(sunX, sy(sunY), Math.round(sunR * 2.4 + breathe * 2), "rgba(255,244,170,0.10)");
+        disc(sunX, sy(sunY), Math.round(sunR * 1.8 + breathe), "rgba(255,238,150,0.14)");
+        disc(sunX, sy(sunY), Math.round(sunR * 1.35), "rgba(255,232,130,0.22)");
+        const rays = 14;
+        for (let k = 0; k < rays; k++) {
+          const a = (k / rays) * Math.PI * 2 + t * 0.06;
+          const len = sunR * (k % 2 ? 0.55 : 0.85) + Math.sin(t * 1.3 + k) * 1.5;
+          ctx.fillStyle = k % 2 ? "rgba(255,236,140,0.35)" : "rgba(255,240,160,0.5)";
+          for (let d = sunR + 3; d < sunR + 3 + len; d++)
+            ctx.fillRect(Math.round(sunX + Math.cos(a) * d), sy(Math.round(sunY + Math.sin(a) * d)), 1, 1);
         }
-        // low sun behind the trees
-        const sunX = Math.round(W * 0.83);
-        const sunY = SURF - 8;
-        disc(sunX, sy(sunY), 13, "rgba(255,214,190,0.18)");
-        disc(sunX, sy(sunY), 10, "rgba(255,226,200,0.25)");
-        disc(sunX, sy(sunY), 7, "#fff0d6");
+        disc(sunX, sy(sunY), sunR, "#ffc93c");
+        disc(sunX, sy(sunY) - 1, sunR - 2, "#ffdc4a");
+        disc(sunX - Math.round(sunR * 0.25), sy(sunY) - Math.round(sunR * 0.3), Math.round(sunR * 0.55), "#ffec7a");
+        disc(sunX - Math.round(sunR * 0.4), sy(sunY) - Math.round(sunR * 0.45), Math.max(1, Math.round(sunR * 0.18)), "#fff8c8");
         for (const c of clouds) {
           const span = W + c.w * 2;
           const x = (((c.x + t * c.speed) % span) + span) % span - c.w;
           ctx.drawImage(c.c, Math.round(x), sy(c.y));
         }
         // a couple of birds
-        ctx.fillStyle = "#3d3358";
+        ctx.fillStyle = "#1d3f5a";
         for (let i = 0; i < 2; i++) {
           const span = W + 20;
           const x = Math.round((((t * (5 + i * 2) + i * 70) % span) + span) % span) - 10;
@@ -501,7 +523,7 @@ export default function Scene(props: Props) {
         if (bx > 14) {
           const tx = bx - 10;
           const base = SURF - 4;
-          ctx.fillStyle = "#5a4c7c";
+          ctx.fillStyle = "#2c6a7e";
           ctx.fillRect(tx, sy(base - 18), 6, 18);
           ctx.fillRect(tx + 1, sy(base - 21), 4, 3);
           ctx.fillRect(tx + 2, sy(base - 24), 2, 3);
@@ -510,15 +532,39 @@ export default function Scene(props: Props) {
           ctx.fillStyle = "#ffd27a";
           ctx.fillRect(tx + 2, sy(base - 13), 2, 2);
         }
-        // tree line
+        // far hazy hills, then the tree line
+        for (let x = 0; x < W; x++) {
+          const h = hills[x];
+          ctx.fillStyle = "#7cc4bb";
+          ctx.fillRect(x, sy(SURF - 4 - h), 1, h);
+          ctx.fillStyle = "#9ad6c6";
+          ctx.fillRect(x, sy(SURF - 4 - h), 1, 1);
+        }
         for (let x = 0; x < W; x++) {
           const h = trees[x];
-          ctx.fillStyle = "#3f3a5c";
+          ctx.fillStyle = "#24624f";
           ctx.fillRect(x, sy(SURF - 4 - h), 1, h);
-          ctx.fillStyle = "#544c76";
+          ctx.fillStyle = "#3a8a66";
           ctx.fillRect(x, sy(SURF - 4 - h), 1, 1);
         }
         ctx.drawImage(building, bx, sy(SURF - 4 - bh));
+        // sunlight glinting across the glass every few seconds
+        if (!reduceMotion) {
+          const cycle = (t % 9) / 9;
+          if (cycle < 0.4) {
+            const g = glint.getContext("2d")!;
+            g.globalCompositeOperation = "source-over";
+            g.clearRect(0, 0, bw, bh);
+            g.drawImage(building, 0, 0);
+            g.globalCompositeOperation = "source-atop";
+            const gx0 = Math.round(-bh + (cycle / 0.4) * (bw + bh * 2));
+            g.fillStyle = "rgba(255,255,235,0.28)";
+            for (let yy = 0; yy < bh; yy++) g.fillRect(gx0 + Math.round(yy * 0.6), yy, 6, 1);
+            g.fillStyle = "rgba(255,255,235,0.16)";
+            for (let yy = 0; yy < bh; yy++) g.fillRect(gx0 + 9 + Math.round(yy * 0.6), yy, 2, 1);
+            ctx.drawImage(glint, bx, sy(SURF - 4 - bh));
+          }
+        }
         // shore: grass, lakefill path, bank
         const shore: [number, string][] = [
           [4, "#5d7c40"],
@@ -552,7 +598,7 @@ export default function Scene(props: Props) {
           ctx.drawImage(building, 0, src, bw, 1, bx + off, sy(SURF + r), bw, 1);
         }
         ctx.globalAlpha = 0.3;
-        ctx.fillStyle = "#2a2647";
+        ctx.fillStyle = "#123a4a";
         for (let x = 0; x < W; x++) {
           const off = Math.round(Math.sin(x * 0.3 + t) * 0.5);
           ctx.fillRect(x + off, sy(SURF), 1, Math.round(trees[x] * 0.7));
@@ -572,8 +618,16 @@ export default function Scene(props: Props) {
         for (let i = 0; i < 14; i++) {
           const x = Math.floor(hash(i, Math.floor(t * 1.5)) * W);
           const y = SURF + 2 + Math.floor(hash(i, 9) * 14);
-          ctx.fillStyle = "rgba(240,220,255,0.6)";
+          ctx.fillStyle = "rgba(225,250,245,0.6)";
           ctx.fillRect(x, sy(y), 2 + (i % 3), 1);
+        }
+        // the sun's glitter path on the water
+        for (let k = 0; k < 26; k++) {
+          const d = Math.floor(hash(k, 3) * 26);
+          const spread = 2 + d * 0.9;
+          const x = Math.round(sunPos.x + (hash(k, Math.floor(t * 2.5 + k)) - 0.5) * spread * 2);
+          ctx.fillStyle = `rgba(255,236,140,${0.75 - d * 0.025})`;
+          ctx.fillRect(x, sy(SURF + 1 + d), 1 + (k % 3 === 0 ? 1 : 0), 1);
         }
         // light shafts
         for (let k = 0; k < 5; k++) {

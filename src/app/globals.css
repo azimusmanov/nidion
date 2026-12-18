@@ -1,16 +1,20 @@
 /* ─────────────────────────────────────────────────────────────
-   NIDION: low-res lakefill dusk. Colors live in :root.
+   NIDION: low-res Lakefill afternoon in Nidhi's blues and greens.
+   Colors live in :root.
    ───────────────────────────────────────────────────────────── */
 :root {
-  --ink: #070b1c;
-  --panel: rgba(9, 13, 32, 0.9);
-  --panel-2: #121a3a;
-  --text: #f3eefe;
-  --muted: #a69dc8;
-  --purple: #4e2a84;
-  --purple-hi: #6c40b5;
-  --purple-deep: #2a1352;
-  --lav: #cbb8ff;
+  --ink: #051424;
+  --panel: rgba(6, 20, 38, 0.88);
+  --panel-2: #0f2a44;
+  --text: #effbf7;
+  --muted: #9cc3cf;
+  /* names kept from the old purple theme; now Nidhi's blues */
+  --purple: #1d6a99;
+  --purple-hi: #2788bd;
+  --purple-deep: #0c3352;
+  --lav: #a6eadc;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --teal: #7fd6e6;
   --gold: #ffd27a;
   --pink: #f4a7c4;
@@ -155,7 +159,7 @@ input {
   display: flex;
   flex-direction: column;
   gap: 14px;
-  animation: drop-in 0.35s steps(5) both;
+  animation: drop-in 0.5s var(--ease-out) both;
 }
 
 @keyframes drop-in {
@@ -169,7 +173,7 @@ input {
 
 .title-block {
   text-align: center;
-  animation: drop-in 0.6s steps(6) both;
+  animation: drop-in 0.8s var(--ease-out) both;
 }
 
 .eyebrow,
@@ -199,13 +203,13 @@ input {
     0 4px 0 var(--purple),
     0 8px 0 var(--purple-deep),
     4px 8px 0 var(--purple-deep),
-    -4px 0 0 rgba(255, 167, 196, 0.6);
-  animation: bob 3.2s steps(4) infinite;
+    -4px 0 0 rgba(255, 214, 74, 0.55);
+  animation: logo-bob 3.6s ease-in-out infinite;
 }
 
-@keyframes bob {
+@keyframes logo-bob {
   50% {
-    transform: translateY(-4px);
+    transform: translateY(-6px);
   }
 }
 
@@ -281,7 +285,10 @@ input {
   text-transform: uppercase;
   cursor: pointer;
   position: relative;
-  transition: transform 0.05s steps(1);
+  transition:
+    transform 0.16s var(--ease-out),
+    background-color 0.2s ease,
+    filter 0.2s ease;
 }
 
 .btn::after {
@@ -295,10 +302,13 @@ input {
 
 .btn:hover:not(:disabled) {
   background: var(--purple-hi);
+  transform: translateY(-2px);
+  filter: brightness(1.06);
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(2px);
+  transition-duration: 0.05s;
 }
 
 .btn:focus-visible {
@@ -452,7 +462,7 @@ input {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  animation: dock-up 0.3s steps(4) both;
+  animation: dock-up 0.45s var(--ease-out) both;
 }
 
 @keyframes dock-up {
@@ -490,7 +500,7 @@ input {
     var(--px) 0 0 0 var(--b);
   text-align: center;
   max-width: calc(100% - 24px);
-  animation: drop-in 0.25s steps(4) both;
+  animation: drop-in 0.4s var(--ease-out) both;
 }
 
 .suggest p {
@@ -663,12 +673,13 @@ input {
   max-width: 460px;
   width: 100%;
   padding: 20px 16px 22px;
-  background: radial-gradient(ellipse at 50% 35%, rgba(7, 11, 28, 0.82), rgba(7, 11, 28, 0.55) 70%, transparent 100%);
+  /* closest-side keeps the fade inside the box, so no hard rectangle edge over the scene */
+  background: radial-gradient(closest-side at 50% 45%, rgba(5, 18, 34, 0.9), rgba(5, 18, 34, 0.78) 70%, transparent);
 }
 
 .reveal > * {
   margin: 0;
-  animation: drop-in 0.3s steps(4) both;
+  animation: drop-in 0.5s var(--ease-out) both;
 }
 
 .reveal > :nth-child(2) { animation-delay: 0.12s; }
@@ -685,7 +696,7 @@ input {
 
 .reveal-sprite svg {
   display: block;
-  animation: float 2.4s steps(4) infinite;
+  animation: float 2.6s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -735,7 +746,7 @@ input {
   font-size: 24px;
   line-height: 1.1;
   text-shadow: 0 0 12px rgba(255, 122, 217, 0.6);
-  animation: cake-pop 0.9s steps(6) 0.3s both;
+  animation: cake-pop 0.9s var(--ease-spring) 0.3s both;
 }
 
 @keyframes cake-pop {
@@ -768,7 +779,7 @@ input {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  animation: surface-in 0.6s steps(6) var(--delay, 0s) both;
+  animation: surface-in 0.9s var(--ease-out) var(--delay, 0s) both;
 }
 
 .done-head {
@@ -1287,4 +1298,32 @@ input {
   *::after {
     animation: none !important;
   }
+}
+
+/* ─── polish: smoother screen changes ───────────────────── */
+
+/* Panels and HUD fade between states instead of popping. */
+.hud-box,
+.panel,
+.done-panel {
+  transition:
+    box-shadow 0.3s ease,
+    background-color 0.3s ease;
+}
+
+.chip,
+.row-btn,
+.browser-list li {
+  transition:
+    background-color 0.18s ease,
+    transform 0.18s var(--ease-out),
+    color 0.18s ease;
+}
+
+.row-btn:hover {
+  transform: translateX(2px);
+}
+
+.browser {
+  animation: drop-in 0.35s var(--ease-out) both;
 }

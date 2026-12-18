@@ -669,7 +669,7 @@ export const PROMPTS: Prompt[] = [
     question: "Name someone tagged on Nidhi's spam account",
     answers: people("spam", {
       // Common
-      common: ["Azim Usmanov", "Tomas Castillo", "Leila Nehra", "Natalie Vanegas", "Harika Nareddy", "Pranav Neuprane"],
+      common: ["Azim Usmanov", "Tomas Castillo", "Leila Nehra", "Natalie Vanegas", "Harika Nareddy", { name: "Pranav Neupane", aliases: ["Pranav Neuprane"] }],
       uncommon: [
         "Josh Lim", "Shayan Shabani",
         { name: "Siddharth Agrawal", aliases: ["Syd", "Sid", "Sidd", "Siddarth", "Sidharth", "Siddharth Agarwal"] },
@@ -678,7 +678,7 @@ export const PROMPTS: Prompt[] = [
       ],
       rare: [
         "Henry Peifer", "Tate Darin", "Avantika Singh", "Cheryl Zeng",
-        { name: "Christian Edwards", aliases: ["Christian", "Christian N word"] }, "Mattia", "Simran", "Arjun Cherukuri",
+        { name: "Christian Edwards", aliases: ["Christian", "Christian N word", "Edwards", "Neisler", "Christian Neisler"] }, "Mattia", "Simran", "Arjun Cherukuri",
         "Wanhan Sun", "Jamie Obala", "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
         "Sean Qin", "Jovana", "Rohit Seshadri", { name: "Nathan R", aliases: ["Brick"] }, "Manash Dugar", "Alberto",
         "Conrad Booker", "Takeshi Chang", "Milo Fernandez", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },

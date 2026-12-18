@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GAME, MISS_EMOJI, PROMPTS, TIERS, shareText, type Answer, type Tier } from "@/data/prompts";
-import { matchAnswer } from "@/lib/match";
+import { matchAnswer, normalize } from "@/lib/match";
 import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
@@ -21,8 +21,6 @@ import {
   FRESH,
   devEnabled,
   loadProgress,
-  outOfDives,
-  replaysLeft,
   saveProgress,
   type Progress,
   type SavedRound,
@@ -41,7 +39,8 @@ interface RoundResult {
 
 const TOTAL_MS = GAME.secondsPerPrompt * 1000;
 /** Best possible total: the rarest answer on every question. */
-const MAX_DEPTH = PROMPTS.reduce((sum, p) => sum + Math.max(...p.answers.map((a) => TIERS[a.tier].points)), 0);
+/** Ranks are out of a perfect run: a One in a Nidion on every question (7 × 100 = 700m). */
+const MAX_DEPTH = PROMPTS.length * TIERS.nidion.points;
 const fmt = (n: number) => n.toLocaleString("en-US");
 const SUN_KEY = "nidion.sun";
 
@@ -80,7 +79,7 @@ export default function Game() {
     saveProgress(p);
   }
 
-  // Restore play history. Out of dives → go straight to the last end screen.
+  // Restore play history. Seen the answers → no more dives, go straight to the last end screen.
   useEffect(() => {
     const p = loadProgress();
     setProgressState(p);
@@ -91,7 +90,7 @@ export default function Game() {
     } catch {
       /* private mode etc. */
     }
-    if (outOfDives(p) && p.last) {
+    if (p.revealed && p.last) {
       setResults(restore(p.last));
       setIndex(PROMPTS.length - 1);
       setPhase("done");
@@ -118,8 +117,9 @@ export default function Game() {
   function guess(text: string) {
     if (lockRef.current || !text.trim()) return;
     const match = matchAnswer(text, PROMPTS[index].answers);
-    if (match && match.distance > 0) {
-      // close but not exact: swap in the real answer and ask them to submit again
+    // Typo or alias (anything that isn't the answer's own name, ignoring caps/punctuation):
+    // swap in the real answer and ask them to submit again.
+    if (match && normalize(text) !== normalize(match.answer.text)) {
       lastGuessRef.current = text.trim();
       setFeedback(null);
       setSuggest({ from: text.trim(), to: match.answer.text });
@@ -186,7 +186,7 @@ export default function Game() {
   const playerName = name.trim();
 
   function start() {
-    if (outOfDives(progress) || !playerName) return;
+    if (progress.revealed || !playerName) return;
     saveName(playerName);
     setProgress({ ...progress, started: progress.started + 1 });
     setResults([]);
@@ -271,38 +271,36 @@ export default function Game() {
                   </li>
                 ))}
               </ul>
-              {!outOfDives(progress) && (
-                <form
-                  className="name-field"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    start();
-                  }}
-                >
-                  <label className="label" htmlFor="player-name">
-                    Who&apos;s diving?
-                  </label>
-                  <input
-                    id="player-name"
-                    className="name-input"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="your name"
-                    maxLength={24}
-                    autoComplete="nickname"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    enterKeyHint="go"
-                  />
-                </form>
-              )}
+              <form
+                className="name-field"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  start();
+                }}
+              >
+                <label className="label" htmlFor="player-name">
+                  Who&apos;s diving?
+                </label>
+                <input
+                  id="player-name"
+                  className="name-input"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="your name"
+                  maxLength={24}
+                  autoComplete="nickname"
+                  autoCorrect="off"
+                  spellCheck={false}
+                  enterKeyHint="go"
+                />
+              </form>
               <button
                 className="btn btn-primary"
                 onClick={start}
                 autoFocus
-                disabled={outOfDives(progress) || !playerName}
+                disabled={progress.revealed || !playerName}
               >
-                {outOfDives(progress) ? "No dives left" : progress.started ? "Dive again ▼" : "Dive in ▼"}
+                {progress.revealed ? "Answers seen · no more dives" : progress.started ? "Dive again ▼" : "Dive in ▼"}
               </button>
             </section>
           </>
@@ -400,7 +398,7 @@ export default function Game() {
                 <p className="reveal-points">
                   <span>+0m</span>
                   <span className="dot">·</span>
-                  <span>ran out of air</span>
+                  <span>No Answer</span>
                 </p>
                 <p className="reveal-line">
                   {last.misses ? `${last.misses} guess${last.misses > 1 ? "es" : ""}, no luck.` : "Time ran out."}
@@ -420,7 +418,6 @@ export default function Game() {
             results={results}
             name={playerName}
             depth={depth}
-            replays={replaysLeft(progress)}
             revealed={progress.revealed}
             onReplay={start}
             onReveal={() => setProgress({ ...progress, revealed: true })}
@@ -549,7 +546,6 @@ function Results({
   results,
   name,
   depth,
-  replays,
   revealed,
   onReplay,
   onReveal,
@@ -557,15 +553,13 @@ function Results({
   results: RoundResult[];
   name: string;
   depth: number;
-  replays: number;
   revealed: boolean;
   onReplay: () => void;
   onReveal: () => void;
 }) {
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
-  const [confirming, setConfirming] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const myRank = rankIndex(depth / MAX_DEPTH);
+  const myRank = rankIndex(depth);
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
   const logMax = TIERS.nidion.points;
@@ -620,7 +614,7 @@ function Results({
         </p>
       </div>
 
-      <div className="panel done-panel">
+      <div className="panel done-panel done-log">
         <p className="done-title">
           Dive log <span>{revealed ? "tap a question for every answer" : "deeper = rarer"}</span>
         </p>
@@ -658,7 +652,7 @@ function Results({
                 <span className="row-n">{i + 1}</span>
                 <span className="row-text">
                   <span className="row-q">{p.question}</span>
-                  <span className="row-a">{r?.answer ? r.answer.text : r ? "out of air" : "—"}</span>
+                  <span className="row-a">{r?.answer ? r.answer.text : r ? "No Answer" : "—"}</span>
                 </span>
                 <span className="row-pts">
                   {r?.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI} +{r?.points ?? 0}m
@@ -682,7 +676,7 @@ function Results({
         </ol>
       </div>
 
-      <div className="panel done-panel">
+      <div className="panel done-panel done-standings">
         <p className="done-title">
           Current standings <span>{STANDINGS_ARE_SAMPLE ? "sample data" : "best dives"}</span>
         </p>
@@ -694,7 +688,11 @@ function Results({
               style={{ ["--d" as string]: `${i * 0.05}s` }}
             >
               <span className="standings-rank">{r.rank}</span>
-              <span className="standings-name">
+              <span
+                className="standings-name"
+                style={{ color: TIER_LOOK[RANKS[rankIndex(r.depth)].tier].color }}
+                title={RANKS[rankIndex(r.depth)].title}
+              >
                 {r.name}
                 {r.you && <em> · you</em>}
               </span>
@@ -704,15 +702,14 @@ function Results({
         </ol>
       </div>
 
-      <div className="panel done-panel">
+      <div className="panel done-panel done-ranks">
         <p className="done-title">
           Ranks <span>out of {fmt(MAX_DEPTH)}m</span>
         </p>
         <ol className="ranks">
           {RANKS.map((rk, i) => {
-            const lo = Math.round(rk.from * MAX_DEPTH);
             const next = RANKS[i + 1];
-            const range = next ? `${fmt(lo)}–${fmt(Math.round(next.from * MAX_DEPTH) - 1)}` : `${fmt(lo)}+`;
+            const range = next ? `${fmt(rk.from)}–${fmt(next.from - 1)}` : `${fmt(rk.from)}+`;
             return (
               <li
                 key={rk.title}
@@ -739,48 +736,25 @@ function Results({
         </button>
       </div>
 
-      {!revealed && (
-        <div className="panel done-panel gate">
-          {confirming ? (
-            <>
-              <p className="gate-text">
-                Sure? Seeing the answers uses up your {replays === 1 ? "last replay" : `${replays} replays`}. You
-                won&apos;t be able to dive again.
-              </p>
-              <div className="gate-actions">
-                <button className="btn btn-go" onClick={onReveal}>
-                  Show answers
-                </button>
-                <button className="btn btn-outline" onClick={() => setConfirming(false)}>
-                  Cancel
-                </button>
-              </div>
-            </>
-          ) : replays > 0 ? (
-            <>
-              <p className="gate-text">
-                Dive again to beat your depth ({replays} {replays === 1 ? "replay" : "replays"} left), or give them up
-                to see every possible answer.
-              </p>
-              <div className="gate-actions">
-                <button className="btn btn-primary" onClick={onReplay}>
-                  Dive again ▼
-                </button>
-                <button className="btn btn-outline" onClick={() => setConfirming(true)}>
-                  See answers
-                </button>
-              </div>
-            </>
-          ) : (
-            <>
-              <p className="gate-text">No replays left. Want to see every possible answer?</p>
-              <button className="btn btn-primary" onClick={onReveal}>
+      <div className="panel done-panel gate">
+        {revealed ? (
+          <p className="gate-text">Tap any question in the dive log to see every possible answer.</p>
+        ) : (
+          <>
+            <p className="gate-text">
+              Dive again to beat your depth, or see every possible answer (no more dives after that).
+            </p>
+            <div className="gate-actions">
+              <button className="btn btn-primary" onClick={onReplay}>
+                Dive again ▼
+              </button>
+              <button className="btn btn-outline" onClick={onReveal}>
                 See answers
               </button>
-            </>
-          )}
-        </div>
-      )}
+            </div>
+          </>
+        )}
+      </div>
     </section>
   );
 }

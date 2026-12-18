@@ -1,10 +1,8 @@
 // Per-device play history, kept in localStorage.
-// Each person gets 1 dive + MAX_REPLAYS replays. Viewing all answers forfeits any replays left.
-// (Clearing site data resets it. Fine for a friends-only game; the backend can enforce it later.)
+// Replays are unlimited; this just remembers dive count, whether answers are unlocked, and the last run.
 
 import { GAME } from "../data/prompts.ts";
 
-export const MAX_REPLAYS = 2;
 const KEY = "nidion.progress.v1";
 const DEV_KEY = "nidion.dev";
 
@@ -18,7 +16,7 @@ export interface SavedRound {
 export interface Progress {
   /** Dives started (a refresh mid-dive still uses one up). */
   started: number;
-  /** Chose to see all answers, so no more replays. */
+  /** Has opened the full answer lists (they stay unlocked). */
   revealed: boolean;
   /** The most recent finished dive, to restore the end screen. */
   last: SavedRound[] | null;
@@ -42,9 +40,6 @@ export function saveProgress(p: Progress) {
     /* private mode etc. */
   }
 }
-
-export const replaysLeft = (p: Progress) => Math.max(0, MAX_REPLAYS + 1 - p.started);
-export const outOfDives = (p: Progress) => p.revealed || p.started > MAX_REPLAYS;
 
 /**
  * Dev button shows when GAME.devMode is on, in `next dev`, or once you've opened the site with

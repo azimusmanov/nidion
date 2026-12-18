@@ -25,21 +25,21 @@ export function cakeAgain(n: number): string {
 
 export const MISS_LOOK = { color: "#5fb8ff", sprite: CRY };
 
-/** End-screen titles. `from` is the fraction of the max possible depth needed. */
+/** End-screen titles. `from` is the depth in meters needed (0–150, 151–250, 251–350, 351–449, 450+). */
 export const RANKS: { from: number; title: string; line: string; tier: Tier }[] = [
   { from: 0, title: "Lagoon Paddler", line: "Still bobbing at the surface.", tier: "common" },
-  { from: 0.15, title: "Lakefill Regular", line: "You've been around.", tier: "uncommon" },
-  { from: 0.35, title: "Kellogg Deep Diver", line: "Below the reflections now.", tier: "rare" },
-  { from: 0.55, title: "Nidhi Scholar", line: "Seriously deep lore.", tier: "legendary" },
-  { from: 0.8, title: "Certified Nidhi Expert", line: "Are you Nidhi?", tier: "nidion" },
+  { from: 151, title: "Lakefill Regular", line: "You've been around.", tier: "uncommon" },
+  { from: 251, title: "Kellogg Deep Diver", line: "Below the reflections now.", tier: "rare" },
+  { from: 351, title: "Nidhi Scholar", line: "Seriously deep lore.", tier: "legendary" },
+  { from: 450, title: "Certified Nidhi Expert", line: "Are you Nidhi?", tier: "nidion" },
 ];
 
-export function rankIndex(fraction: number): number {
+export function rankIndex(meters: number): number {
   let i = 0;
   RANKS.forEach((r, j) => {
-    if (fraction >= r.from) i = j;
+    if (meters >= r.from) i = j;
   });
   return i;
 }
 
-export const rankFor = (fraction: number) => RANKS[rankIndex(fraction)].title;
+export const rankFor = (meters: number) => RANKS[rankIndex(meters)].title;

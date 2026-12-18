@@ -844,33 +844,45 @@ export const PROMPTS: Prompt[] = [
   {
     // From the last ~2 weeks of the HR chat (~1,300 of her texts). Counts in comments.
     id: "hrchat",
-    question: "Name a word, abbreviation, or phrase Nidhi texts in the HR chat",
+    question: "Name a word, abbreviation, or phrase Nidhi texts",
     hint: "said 3+ times",
     answers: [
       // Common
       ...tier("common", [
-        "bro", "ur", "js", { text: "y'all", aliases: ["u guys", "you guys"] }, "nah", "tho", "rn",
-        "lol", "need to", "imma", "okok", "actually", "idk", "cuz",
-        "mexican mango", // boosted (trending)
+        "bro", { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
+        { text: "js", aliases: ["jus", "just"] }, "nah", { text: "tho", aliases: ["though"] }, "r", "w",
+        { text: "idk", aliases: ["i dont know", "i don't know"] }, "actually", { text: "rn", aliases: ["right now"] },
+        "lol", { text: "cuz", aliases: ["cause", "cus"] }, { text: "imma", aliases: ["ima"] }, "okok",
+        { text: "y'all", aliases: ["u guys", "you guys"] }, "need to", "mexican mango",
+        { text: "im so fucking sorry", aliases: ["so sorry", "im so freaking sorry", "i'm so fucking sorry", "im so sorry"] },
+        "blueberry nut",
       ]),
       // Ball
-      ...tier("uncommon", ["bruh", "pls", "should I", "tmrw", "chill", "sum", { text: "shii", aliases: ["shi"] }, "nahh", "bc"]),
+      ...tier("uncommon", [
+        "bruh", { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
+        { text: "lowk", aliases: ["lowkey"] }, "alr", { text: "ig", aliases: ["i guess"] }, "huh",
+        { text: "thx", aliases: ["thanks"] }, "ew", "evil", "ts", "holy", "crazy", "ahh", "chill", "sum",
+        { text: "shii", aliases: ["shi"] }, { text: "nahh", aliases: ["nahhh"] }, "should I",
+        { text: "tmrw", aliases: ["tomorrow", "tmr"] },
+      ]),
       // Rare
       ...tier("rare", [
-        "wtf", "lock in", "lowk", "aww", "anyway", "alr", { text: "bihh", aliases: ["bih"] }, "I js",
-        "fkn", "btw", "loll", { text: "yess", aliases: ["yes"] }, "I'm dead", "chud", "oh nahh",
-        "brodie", "prolly", "my mom",
+        "wtf", { text: "prolly", aliases: ["probably"] }, { text: "fkn", aliases: ["fucking"] }, "twin", "alr bro",
+        { text: "fr", aliases: ["for real"] }, "td", "yeaaa", "uh huh", "hell nah", "me too", "lock in", "aww",
+        "anyway", { text: "bihh", aliases: ["bih"] }, "I js", { text: "btw", aliases: ["by the way"] }, "loll",
+        { text: "yess", aliases: ["yes", "yesss"] }, "I'm dead", "chud", "oh nahh", "brodie", "my mom",
       ]),
       // Deep Cut
       ...tier("legendary", [
-        "omg", "ig", { text: "yuhh", aliases: ["yuh"] }, "hehehe", "genuinely", "rly", "ur a", "ion",
+        "tuff", "chopped", "cooked", { text: "omg", aliases: ["oh my god"] }, { text: "yuhh", aliases: ["yuh"] },
+        "hehehe", "genuinely", { text: "rly", aliases: ["really"] }, "ur a", "ion",
         { text: "fahh", aliases: ["fah"] }, "ur right", "I'm so fucked", "lit", "geek", "plss",
-        "come over", "he hates", "cheat sheet", "mommy", "tf", "tn", "dam", "or sum",
+        "come over", "he hates", "cheat sheet", "mommy", "tf", { text: "tn", aliases: ["tonight"] }, "dam", "or sum",
         { text: "brawll", aliases: ["brawl"] }, "monkey", "fade", "survive", "horrible", "know shit",
         "ur gonna", "take it for me", "js write on my hand",
       ]),
       // One in a Nidion
-      { text: "blue nut", aliases: ["blueberry nut", "blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
+      { text: "blue nut", aliases: ["blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
     ],
   },
   {

@@ -16,6 +16,7 @@ import {
   type Standing,
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
+import { SecretKey, SecretOverlay } from "./SecretNote";
 import {
   FRESH,
   devEnabled,
@@ -516,6 +517,7 @@ function Results({
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
   const [confirming, setConfirming] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
+  const [secretOpen, setSecretOpen] = useState(false);
   const myRank = rankIndex(depth / MAX_DEPTH);
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
@@ -569,7 +571,9 @@ function Results({
         <p className="done-grid" aria-label="Result grid">
           {grid}
         </p>
+        <SecretKey onOpen={() => setSecretOpen(true)} />
       </div>
+      {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       <div className="panel done-panel">
         <p className="done-title">

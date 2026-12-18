@@ -147,7 +147,7 @@ export const PROMPTS: Prompt[] = [
     // repeats included (same song on 3 playlists = 3). Count in each /* */.
     // Thresholds (Dec 17): Common 75+, Ball 6-74, Rare 2-5, Deep Cut 1.
     id: "spotify",
-    question: "Name an artist on one of Nidhi's Spotify playlists",
+    question: "Name an artist on one of Nidhi's PUBLIC Spotify playlists",
     answers: [
       // Common (75+ times): 12 artists
       ...tier("common", [
@@ -622,10 +622,18 @@ export const PROMPTS: Prompt[] = [
     id: "places",
     question: "Name a place Nidhi has lived",
     answers: [
+      // Areas are easier; specific buildings are rarer.
       { text: "Naperville", aliases: ["naperville il", "naperville illinois"], tier: "common" },
+      { text: "Evanston", aliases: ["evanston il", "evanston illinois"], tier: "common" },
       { text: "California", aliases: ["cali", "ca"], tier: "uncommon" },
-      { text: "Arkansas", aliases: ["ar"], tier: "rare" },
-      // TODO: Illinois? Evanston? Chicago? Decide whether broader answers count.
+      { text: "Arkansas", aliases: ["ar"], tier: "uncommon" },
+      { text: "Bentonville", aliases: ["bentonville ar", "bentonville arkansas"], tier: "uncommon" },
+      { text: "India", tier: "uncommon" },
+      { text: "Illinois", aliases: ["il"], tier: "uncommon" },
+      { text: "Elder", aliases: ["Elder Hall", "Elder dorm"], tier: "rare" },
+      { text: "KD house", aliases: ["KD", "Kappa Delta", "Kappa Delta house"], tier: "rare" },
+      { text: "West Fairchild", aliases: ["Fairchild"], tier: "rare" },
+      { text: "2038 Sherman", aliases: ["2038 Sherman Ave", "Sherman"], tier: "legendary" },
     ],
   },
   {

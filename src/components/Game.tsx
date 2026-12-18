@@ -429,21 +429,41 @@ export default function Game() {
       </main>
 
       {dev && (
-        <button
-          className="dev-btn"
-          title="Dev mode: jump to the end screen with sample answers (resets your replays)"
-          onClick={() => {
-            const fake = devResults();
-            setProgress({ started: 1, revealed: false, last: serialize(fake) });
-            setResults(fake);
-            setIndex(PROMPTS.length - 1);
-            setPhase("done");
-            unlockSun();
-          }}
-        >
-          🛠 DEV
-          <small>skip to end</small>
-        </button>
+        <div className="dev-tools">
+          <button
+            className="dev-btn"
+            title="Dev mode: jump to the end screen with sample answers (resets your replays)"
+            onClick={() => {
+              const fake = devResults();
+              setProgress({ started: 1, revealed: false, last: serialize(fake) });
+              setResults(fake);
+              setIndex(PROMPTS.length - 1);
+              setPhase("done");
+              unlockSun();
+            }}
+          >
+            🛠 DEV
+            <small>skip to end</small>
+          </button>
+          <button
+            className="dev-btn dev-restart"
+            title="Dev mode: wipe this device's dives/replays and go back to the start screen"
+            onClick={() => {
+              setProgress(FRESH);
+              setResults([]);
+              setIndex(0);
+              setInput("");
+              setFeedback(null);
+              setSuggest(null);
+              setSecretOpen(false);
+              lockRef.current = true; // stops a running timer from finishing a round
+              setPhase("intro");
+            }}
+          >
+            ↺ RESET
+            <small>restart game</small>
+          </button>
+        </div>
       )}
     </>
   );

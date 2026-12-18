@@ -683,6 +683,8 @@ export const PROMPTS: Prompt[] = [
         "Sean Qin", "Jovana", "Rohit Seshadri", { name: "Nathan R", aliases: ["Brick"] }, "Manash Dugar", "Alberto",
         "Conrad Booker", "Takeshi Chang", "Milo Fernandez", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },
         { name: "Jonah Kim", aliases: ["Jonah K"] }, "Faylyn", "Romir", "Karl Barnickol",
+        { name: "Moatasem Mohy Aldeen", aliases: ["Momo", "Mohy Aldeen"] },
+        { name: "Noah Babel", aliases: ["Babel"] },
         "Tonfai Nokhong", { name: "Sonny Noble", aliases: ["Salvatore Noble"] },
         { name: "Darrel Zhao", aliases: ["Darryl", "Darryl Zhao"] },
       ],
@@ -708,6 +710,7 @@ export const PROMPTS: Prompt[] = [
         "Anirudh Madhu", "Alyssa Shroff", "Yashika Singh", "Ellen Huang", "Sieun Lee", "Tadeo",
         "Andrea Kormaz", "Gaby Avila", "Jillian Suarezz", "Ethan Lopez", "Siwon Park", "John Xu",
         "Grace Zeng", "Daniel Kim", "Julia Zhao", "Katia", "Ankita", "Nila Sen",
+        { name: "Leanna Brown", aliases: ["Brown"] },
       ],
       // One in a Nidion (secret tier)
       nidion: [{ name: "Raghu Thirthamattur", aliases: ["Ragu"], note: "Family Ties" }],

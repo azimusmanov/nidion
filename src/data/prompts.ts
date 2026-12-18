@@ -581,6 +581,8 @@ export const PROMPTS: Prompt[] = [
         "ZOMBIES – Cast", "ZZ Top", "Édith Piaf", "Ñengo Flow", "Øneheart", "Блестящие", "Глюк'oZa", "Планка",
         "фрози", "ジミー", "加島優", "明美圭一", "田村唯", "百合絢斗", "矢口恭介", "糸目幸士郎", "遠野高志", "高橋　洋子", "鹿谷樹",
       ]),
+      // One in a Nidion (secret tier)
+      { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "nidion", note: "idk if I'm on the playlist, but close enough" },
     ],
   },
   {

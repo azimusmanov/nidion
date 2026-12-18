@@ -1536,44 +1536,51 @@ input {
   position: relative;
 }
 
-/* the hidden key: dim, tucked in the corner; glows when found */
-.secret-key {
-  position: absolute;
-  right: 8px;
-  bottom: 6px;
-  padding: 4px;
+/* the sun is the key (Scene.tsx positions this over it once a dive is done) */
+.sun-key {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  padding: 0;
   border: 0;
+  border-radius: 50%;
   background: transparent;
   cursor: pointer;
-  opacity: 0.32;
-  line-height: 0;
   outline: none;
-  transition:
-    opacity 0.25s ease,
-    transform 0.25s var(--ease-out),
-    filter 0.25s ease;
-  animation: key-shimmer 7s ease-in-out 4s infinite;
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow 0.3s ease;
+  animation: sun-shimmer 6s ease-in-out 3s infinite;
 }
 
-.secret-key:hover,
-.secret-key:focus-visible,
-.secret-key:active {
-  opacity: 1;
-  transform: scale(1.35) rotate(-8deg);
-  filter: drop-shadow(0 0 3px #ffe36b) drop-shadow(0 0 8px rgba(255, 210, 74, 0.8));
-  box-shadow: 0 0 0 2px rgba(255, 227, 107, 0.9);
+.sun-key[data-covered="1"] {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.sun-key:hover,
+.sun-key:focus-visible,
+.sun-key:active {
+  box-shadow:
+    0 0 0 3px rgba(255, 251, 224, 0.95),
+    0 0 36px 14px rgba(255, 222, 90, 0.55);
   animation: none;
 }
 
-/* a faint glint now and then, so it can be found on phones (no hover there) */
-@keyframes key-shimmer {
-  0%, 88%, 100% {
-    opacity: 0.32;
-    filter: none;
+/* every few seconds the sun gives a soft glint, so phone players can find it */
+@keyframes sun-shimmer {
+  0%, 84%, 100% {
+    box-shadow: 0 0 0 0 rgba(255, 240, 150, 0);
   }
-  93% {
-    opacity: 0.9;
-    filter: drop-shadow(0 0 4px #ffe36b);
+  92% {
+    box-shadow: 0 0 28px 10px rgba(255, 240, 150, 0.45);
+  }
+}
+
+/* narrow screens: start the results below the sun so it can be tapped */
+@media (max-width: 700px) {
+  .stage-done {
+    padding-top: max(calc(env(safe-area-inset-top) + 96px), calc(var(--sun-bottom, 0px) + 12px));
   }
 }
 

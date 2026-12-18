@@ -16,7 +16,7 @@ import {
   type Standing,
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
-import { SecretKey, SecretOverlay } from "./SecretNote";
+import { SecretOverlay } from "./SecretNote";
 import {
   FRESH,
   devEnabled,
@@ -43,6 +43,7 @@ const TOTAL_MS = GAME.secondsPerPrompt * 1000;
 /** Best possible total: the rarest answer on every question. */
 const MAX_DEPTH = PROMPTS.reduce((sum, p) => sum + Math.max(...p.answers.map((a) => TIERS[a.tier].points)), 0);
 const fmt = (n: number) => n.toLocaleString("en-US");
+const SUN_KEY = "nidion.sun";
 
 export default function Game() {
   const [phase, setPhase] = useState<Phase>("intro");
@@ -60,7 +61,19 @@ export default function Game() {
   const [progress, setProgressState] = useState<Progress>(FRESH);
   const [dev, setDev] = useState(false);
   const [name, setName] = useState("");
+  /** The sun becomes the secret-note key once a dive has been finished on this device. */
+  const [sunUnlocked, setSunUnlocked] = useState(false);
+  const [secretOpen, setSecretOpen] = useState(false);
   useKeyboardInset();
+
+  function unlockSun() {
+    setSunUnlocked(true);
+    try {
+      localStorage.setItem(SUN_KEY, "1");
+    } catch {
+      /* private mode etc. */
+    }
+  }
 
   function setProgress(p: Progress) {
     setProgressState(p);
@@ -73,6 +86,11 @@ export default function Game() {
     setProgressState(p);
     setDev(devEnabled());
     setName(loadName());
+    try {
+      if (localStorage.getItem(SUN_KEY) === "1" || p.last) setSunUnlocked(true);
+    } catch {
+      /* private mode etc. */
+    }
     if (outOfDives(p) && p.last) {
       setResults(restore(p.last));
       setIndex(PROMPTS.length - 1);
@@ -181,6 +199,7 @@ export default function Game() {
     if (index + 1 >= PROMPTS.length) {
       setProgress({ ...progress, last: serialize(results) });
       void submitScore({ name: playerName || "You", depth });
+      unlockSun();
       setPhase("done");
       return;
     }
@@ -195,7 +214,15 @@ export default function Game() {
 
   return (
     <>
-      <Scene phase={phase} depth={depth} maxDepth={MAX_DEPTH} pulse={pulse} />
+      <Scene
+        phase={phase}
+        depth={depth}
+        maxDepth={MAX_DEPTH}
+        pulse={pulse}
+        sunActive={sunUnlocked && !secretOpen && (phase === "intro" || phase === "done")}
+        onSun={() => setSecretOpen(true)}
+      />
+      {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       {phase !== "intro" && (
         <header className="hud">
@@ -411,6 +438,7 @@ export default function Game() {
             setResults(fake);
             setIndex(PROMPTS.length - 1);
             setPhase("done");
+            unlockSun();
           }}
         >
           🛠 DEV
@@ -517,7 +545,6 @@ function Results({
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
   const [confirming, setConfirming] = useState(false);
   const [open, setOpen] = useState<number | null>(null);
-  const [secretOpen, setSecretOpen] = useState(false);
   const myRank = rankIndex(depth / MAX_DEPTH);
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
@@ -571,9 +598,7 @@ function Results({
         <p className="done-grid" aria-label="Result grid">
           {grid}
         </p>
-        <SecretKey onOpen={() => setSecretOpen(true)} />
       </div>
-      {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       <div className="panel done-panel">
         <p className="done-title">

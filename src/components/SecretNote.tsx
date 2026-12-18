@@ -1,6 +1,6 @@
 "use client";
 
-// The hidden key on the end screen and the secret birthday-note overlay it opens.
+// The secret birthday-note overlay, opened by clicking the sun once a dive is done.
 // Text and password live in src/lib/secret.ts.
 
 import { useEffect, useRef, useState } from "react";
@@ -94,15 +94,6 @@ const DECOR: [Sprite, number, number, number, number][] = [
   [SPARKLE, 94, 36, 2, 2.2],
   [SPARKLE, 28, 82, 2, 0.8],
 ];
-
-/** The hidden key itself: tiny and dim until hovered, focused, or tapped. */
-export function SecretKey({ onOpen }: { onOpen: () => void }) {
-  return (
-    <button className="secret-key" onClick={onOpen} aria-label="A tiny key" title="">
-      <PixelSprite sprite={KEY} scale={2} />
-    </button>
-  );
-}
 
 export function SecretOverlay({ onClose }: { onClose: () => void }) {
   const [unlocked, setUnlocked] = useState(false);

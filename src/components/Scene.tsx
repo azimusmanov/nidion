@@ -17,6 +17,9 @@ interface Props {
   maxDepth: number;
   /** Changes id to fire a ring burst around the goose. */
   pulse: { id: number; color: string } | null;
+  /** The sun is the secret key: clickable only once someone has finished a dive. */
+  sunActive?: boolean;
+  onSun?: () => void;
 }
 
 /** World pixels per meter of depth. */
@@ -253,9 +256,13 @@ interface Mover {
   alpha: number;
 }
 
+/** UI that sits on top of the scene; the sun isn't clickable through these. */
+const COVERS = ".panel, .done-head, .done-actions, .hud, .dock, .title-block, .reveal, .secret, .dev-btn, .btn";
+
 export default function Scene(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
+  const sunBtnRef = useRef<HTMLButtonElement>(null);
   const propsRef = useRef(props);
   propsRef.current = props;
 
@@ -280,6 +287,9 @@ export default function Scene(props: Props) {
     let hills = new Int16Array(0);
     let glint!: HTMLCanvasElement;
     const sunPos = { x: 0, y: 0 };
+    let sunR = 12;
+    let sunBtnStyle = "";
+    let coverTimer = 0;
     let lamps: number[] = [];
     let clouds: Cloud[] = [];
     let snow: { x: number; y: number; s: number; ph: number }[] = [];
@@ -340,6 +350,9 @@ export default function Scene(props: Props) {
       building = renderBuilding(bw, bh);
       sunPos.x = Math.round(bx + bw * 0.84);
       sunPos.y = Math.round(SURF - 4 - bh * 0.98);
+      sunR = clamp(Math.round(bh * 0.34), 12, 30);
+      // lets the end screen leave room for the sun on narrow screens
+      document.documentElement.style.setProperty("--sun-bottom", `${Math.round((sunPos.y + sunR * 1.4) * PX)}px`);
       glint = document.createElement("canvas");
       glint.width = bw;
       glint.height = bh;
@@ -484,7 +497,6 @@ export default function Scene(props: Props) {
       // ── above water
       if (cy < SURF + 4) {
         // big yellow sun in the back, peeking over the hub, with slowly turning pixel rays
-        const sunR = clamp(Math.round(bh * 0.34), 12, 30);
         const sunX = sunPos.x;
         const sunY = sunPos.y;
         const breathe = Math.sin(t * 0.9) * 1.2;
@@ -503,6 +515,18 @@ export default function Scene(props: Props) {
         disc(sunX, sy(sunY) - 1, sunR - 2, "#ffdc4a");
         disc(sunX - Math.round(sunR * 0.25), sy(sunY) - Math.round(sunR * 0.3), Math.round(sunR * 0.55), "#ffec7a");
         disc(sunX - Math.round(sunR * 0.4), sy(sunY) - Math.round(sunR * 0.45), Math.max(1, Math.round(sunR * 0.18)), "#fff8c8");
+        // once unlocked, hovering/focusing the sun makes it blaze with a pixel outline
+        const btn = sunBtnRef.current;
+        if (p.sunActive && btn && btn.matches(":hover, :focus-visible")) {
+          disc(sunX, sy(sunY), sunR + 6, "rgba(255,250,210,0.35)");
+          disc(sunX, sy(sunY) - 1, sunR - 1, "rgba(255,248,190,0.45)");
+          ctx.fillStyle = "#fffbe0";
+          const steps = Math.ceil((sunR + 2) * 6.5);
+          for (let k = 0; k < steps; k++) {
+            const a = (k / steps) * Math.PI * 2;
+            ctx.fillRect(Math.round(sunX + Math.cos(a) * (sunR + 2)), sy(Math.round(sunY + Math.sin(a) * (sunR + 2))), 1, 1);
+          }
+        }
         for (const c of clouds) {
           const span = W + c.w * 2;
           const x = (((c.x + t * c.speed) % span) + span) % span - c.w;
@@ -779,6 +803,33 @@ export default function Scene(props: Props) {
       }
       ruler.style.transform = `translateY(${-cy * PX}px)`;
 
+      // keep the sun's hit area on the sun; switch it off while panels cover it
+      const btn = sunBtnRef.current;
+      if (btn && p.sunActive) {
+        const R = (sunR + 4) * PX;
+        const bxS = Math.round(sunPos.x * PX - R);
+        const byS = Math.round((sunPos.y - cy) * PX - R);
+        const style = `${bxS},${byS},${R}`;
+        if (style !== sunBtnStyle) {
+          sunBtnStyle = style;
+          btn.style.transform = `translate(${bxS}px, ${byS}px)`;
+          btn.style.width = btn.style.height = `${R * 2}px`;
+        }
+        coverTimer -= dt;
+        if (coverTimer <= 0) {
+          coverTimer = 0.25;
+          const cxS = sunPos.x * PX;
+          const cyS = (sunPos.y - cy) * PX;
+          const offscreen = cyS < 0 || cyS > window.innerHeight;
+          const covered =
+            offscreen ||
+            document
+              .elementsFromPoint(cxS, cyS)
+              .some((el) => el !== btn && !!el.closest(COVERS));
+          btn.dataset.covered = covered ? "1" : "0";
+        }
+      }
+
       raf = requestAnimationFrame(frame);
     }
     raf = requestAnimationFrame(frame);
@@ -789,12 +840,23 @@ export default function Scene(props: Props) {
   }, []);
 
   return (
-    <div className="scene" aria-hidden>
-      <canvas ref={canvasRef} className="scene-canvas" />
-      <div className="ruler-wrap">
-        <div ref={rulerRef} className="ruler" />
+    <>
+      <div className="scene" aria-hidden>
+        <canvas ref={canvasRef} className="scene-canvas" />
+        <div className="ruler-wrap">
+          <div ref={rulerRef} className="ruler" />
+        </div>
+        <div className="crt" />
       </div>
-      <div className="crt" />
-    </div>
+      {props.sunActive && (
+        <button
+          ref={sunBtnRef}
+          className="sun-key"
+          data-covered="1"
+          onClick={props.onSun}
+          aria-label="The sun. Something is hidden here."
+        />
+      )}
+    </>
   );
 }

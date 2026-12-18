@@ -590,12 +590,18 @@ export const PROMPTS: Prompt[] = [
         { text: "Snow Strippers", aliases: ["Snow Stripper"] },
         "John Summit",
       ]),
-      // Ball: /* 5 */ Ninajirachi, /* 4 */ Ken Carson, /* 34 */ Playboi Carti
+      // Ball: /* 5 */ Ninajirachi, /* 4 */ Ken Carson, /* 34 */ Playboi Carti, + Madeon, Slayer, Osamason (0)
       ...tier("uncommon", [
         "Ninajirachi",
         "Ken Carson",
         { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"] },
+        // not on her playlists, added by request
+        "Madeon",
+        "Slayer",
+        { text: "Osamason", aliases: ["OsamaSon", "Osama Son"] },
       ]),
+      // Deep Cut, added by request (not on her playlists)
+      ...tier("legendary", [{ text: "Brutalismus 3000", aliases: ["brutalismus3000", "Brutalismus"] }]),
       // One in a Nidion (secret tier)
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "nidion", note: "idk if I'm on the playlist, but close enough" },
     ],
@@ -690,7 +696,9 @@ export const PROMPTS: Prompt[] = [
       uncommon: [
         "Josh Lim", "Shayan Shabani",
         { name: "Siddharth Agrawal", aliases: ["Syd", "Sid", "Sidd", "Siddarth", "Sidharth", "Siddharth Agarwal"] },
-        "Ali", "Phillip Jenouri", "Reid", "Mohammed", "Caitlyn", "Isabella Brady-Peters",
+        "Ali", "Phillip Jenouri",
+        { name: "Reid Strickland", aliases: ["Reed", "Read", "Reed Strickland", "Read Strickland"] },
+        "Mohammed", "Caitlyn", "Isabella Brady-Peters",
         "Ethan Weingust",
       ],
       rare: [

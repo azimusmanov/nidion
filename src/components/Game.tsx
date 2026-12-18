@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { GAME, MISS_EMOJI, PROMPTS, TIERS, shareText, type Answer, type Tier } from "@/data/prompts";
+import { GAME, MISS_EMOJI, PROMPTS, TIERS, noteFor, shareText, type Answer, type Tier } from "@/data/prompts";
 import { matchAnswer, normalize } from "@/lib/match";
 import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
@@ -421,7 +421,7 @@ export default function Game() {
                   <span className="dot">·</span>
                   <span>you found {TIER_LOOK[last.answer.tier].creature}</span>
                 </p>
-                <p className="reveal-line">{last.answer.note ?? TIER_LOOK[last.answer.tier].line}</p>
+                <p className="reveal-line">{noteFor(last.answer) ?? TIER_LOOK[last.answer.tier].line}</p>
                 {cakeCount > 1 && <p className="reveal-cake">{cakeAgain(cakeCount)}</p>}
               </>
             ) : (
@@ -936,7 +936,7 @@ function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | nu
             <span className="browser-text">
               {a.text}
               {a === mine && <em> · you</em>}
-              {a.note && <small>{a.note}</small>}
+              {noteFor(a) && <small>{noteFor(a)}</small>}
             </span>
             <span className={`browser-pts ${goldIf(a.tier)}`}>+{TIERS[a.tier].points}</span>
           </li>

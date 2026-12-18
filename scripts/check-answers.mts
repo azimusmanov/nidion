@@ -1,5 +1,5 @@
 // Sanity checks for src/data/prompts.ts. Run with: npm run test:match
-import { DATA_NOTES, PROMPTS } from "../src/data/prompts.ts";
+import { DATA_NOTES, NOTE_TIERS, PROMPTS } from "../src/data/prompts.ts";
 import { matchAnswer, normalize } from "../src/lib/match.ts";
 
 let problems = 0;
@@ -12,6 +12,7 @@ for (const p of PROMPTS) {
   console.log(`\n${p.id}: ${p.question}`);
   const seen = new Map<string, string>();
   for (const a of p.answers) {
+    if (a.note && !NOTE_TIERS.includes(a.tier)) warn(`"${a.text}" has a note but only ${NOTE_TIERS.join("/")} answers show notes`);
     for (const form of [a.text, ...(a.aliases ?? [])]) {
       const key = normalize(form);
       const owner = seen.get(key);
@@ -55,7 +56,32 @@ const spot: [string, string, string | null][] = [
   ["places", "fairchild", "West Fairchild"],
   ["places", "2038 sherman ave", "2038 Sherman"],
   ["places", "bentonvile", "Bentonville"],
-  ["sayings", "coo-coo cooked", "Coo coo cooked"],
+  // sayings prompt is commented out in prompts.ts
+  // ["sayings", "coo-coo cooked", "Coo coo cooked"],
+  ["groups", "run club", "Run Club (University)"],
+  ["groups", "RAM", "Remote Area Medical (University)"],
+  ["groups", "northwestern emergency medical organization", "NEMO (University)"],
+  ["groups", "nemo", "NEMO (University)"],
+  ["groups", "PCT", "Endeavor Health (work)"],
+  ["groups", "patient care technician", "Endeavor Health (work)"],
+  ["groups", "ascension", "Ascension (work)"],
+  ["groups", "research assistant", "Feinberg (research)"],
+  ["groups", "kdance", "NU KDance (University)"],
+  ["groups", "k-pop dance", "NU KDance (University)"],
+  ["groups", "kappa delta", "KD (University)"],
+  ["groups", "founder", "Run Club (University)"],
+  ["groups", "co-founder", "STEAM Dream (nonprofit)"],
+  ["groups", "mentor", "NEMO (University)"],
+  ["groups", "science arc mentor", "Science ARC (HS)"],
+  ["groups", "EMT", "Buds Ambulance (work)"],
+  ["groups", "EMS", "NEMO (University)"],
+  ["groups", "segal", "Segal Design Institute (University)"],
+  ["groups", "deca", "DECA (HS)"],
+  ["groups", "acess centro medico", "ACCESS Centro Médico (work)"],
+  ["groups", "neuqua", "Neuqua Valley (HS)"],
+  ["groups", "fresenius", "Fresenius Kabi (internship)"],
+  ["spotify", "juice", "Juice WRLD"],
+  ["spotify", "juice world", "Juice WRLD"],
   ["nicknames", "nidda", "Nidda"],
   ["nicknames", "nidh", "Nidhi"],
   ["nicknames", "bob", null],

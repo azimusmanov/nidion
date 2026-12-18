@@ -20,7 +20,10 @@ export interface Answer {
   text: string;
   aliases?: string[];
   tier: Tier;
-  /** Optional custom line shown on the reveal instead of the tier's default line. */
+  /**
+   * Optional message shown on the reveal and in the answer list. Only the
+   * "clever" and "nidion" tiers show notes (the checker flags any others).
+   */
   note?: string;
 }
 
@@ -46,7 +49,7 @@ export const GAME = {
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
   common: { points: 10, label: "Common", emoji: "🪨" },
   uncommon: { points: 30, label: "Ball", emoji: "🐕" },
-  clever: { points: 50, label: "Too Clever", emoji: "🧠" },
+  clever: { points: 40, label: "Too Clever", emoji: "🧠" },
   rare: { points: 60, label: "Rare", emoji: "🫀" },
   legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },
   nidion: { points: 100, label: "One in a Nidion", emoji: "🎂" },
@@ -118,6 +121,24 @@ function people(label: string, tiers: Partial<Record<Tier, PersonEntry[]>>): Ans
   return out.filter((a) => !unreachable.has(a));
 }
 
+/** Tiers whose answers may carry a note (message on the reveal / answer list). */
+export const NOTE_TIERS: Tier[] = ["clever", "nidion"];
+export const noteFor = (a: Answer) => (NOTE_TIERS.includes(a.tier) ? a.note : undefined);
+
+/**
+ * Answers shown with a label, like "Run Club (University)". Typing just the
+ * name (or any alias) matches the labeled answer.
+ */
+type LabeledEntry = [name: string, label: string, aliases?: string[], note?: string];
+function labeled(t: Tier, list: LabeledEntry[]): Answer[] {
+  return list.map(([name, label, aliases = [], note]) => ({
+    text: `${name} (${label})`,
+    aliases: [name, ...aliases],
+    tier: t,
+    ...(note ? { note } : {}),
+  }));
+}
+
 /** Shorthand for a plain list of answers that share a tier. */
 function tier(t: Tier, list: (string | Omit<Answer, "tier">)[]): Answer[] {
   return list.map((a) => (typeof a === "string" ? { text: a, tier: t } : { ...a, tier: t }));
@@ -163,7 +184,6 @@ export const PROMPTS: Prompt[] = [
         /* 84 */ { text: "Kanye West", aliases: ["Kanye"] },
         /* 82 */ "Drake",
         /* 75 */ "The Strokes",
-        "Juice WRLD", // moved up from Deep Cut by hand
       ]),
       // Ball (6-74 times): 290 artists
       ...tier("uncommon", [
@@ -605,7 +625,9 @@ export const PROMPTS: Prompt[] = [
       // Deep Cut, added by request (not on her playlists)
       ...tier("legendary", [{ text: "Brutalismus 3000", aliases: ["brutalismus3000", "Brutalismus"] }]),
       // One in a Nidion (secret tier)
-      { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "nidion", note: "idk if I'm on the playlist, but close enough" },
+      { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "999 4ever" },
+      // Too clever
+      { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "clever", note: "idk if I'm on the playlist, but close enough" },
     ],
   },
   {
@@ -638,16 +660,78 @@ export const PROMPTS: Prompt[] = [
       { text: "2038 Sherman", aliases: ["2038 Sherman Ave", "Sherman"], tier: "legendary" },
     ],
   },
+  // Replaced by the clubs/orgs/companies question below (Dec 17). Kept for reference:
+  // {
+  //   id: "sayings",
+  //   question: "Name something Nidhi always says",
+  //   hint: "the exact words",
+  //   answers: [
+  //     { text: "Oh yeah", tier: "common" },
+  //     { text: "Lit", tier: "common" },
+  //     { text: "Think about it", tier: "uncommon" },
+  //     { text: "Coo coo cooked", aliases: ["cuckoo cooked", "coocoo cooked", "cooked"], tier: "rare" },
+  //     { text: "Phone time or friend time", aliases: ["phone time or friend time?", "phone time", "friend time"], tier: "legendary" },
+  //   ],
+  // },
   {
-    id: "sayings",
-    question: "Name something Nidhi always says",
-    hint: "the exact words",
+    // From Nidhi's LinkedIn + Azim (Dec 17). Labels show where each one is from.
+    // Role names map to their org; a role shared by two orgs goes to the less rare one.
+    id: "groups",
+    question: "Name a club, org, or company Nidhi has been part of",
     answers: [
-      { text: "Oh yeah", tier: "common" },
-      { text: "Lit", tier: "common" },
-      { text: "Think about it", tier: "uncommon" },
-      { text: "Coo coo cooked", aliases: ["cuckoo cooked", "coocoo cooked", "cooked"], tier: "rare" },
-      { text: "Phone time or friend time", aliases: ["phone time or friend time?", "phone time", "friend time"], tier: "legendary" },
+      ...labeled("common", [
+        ["Northwestern", "University", ["NU", "northwestern university"]],
+        ["Run Club", "University", ["run club founder", "founder", "running club"]],
+        ["NEMO", "University", [
+          "Northwestern Emergency Medical Organization", "NEMO mentor", "mentor", "EMS", "social media chair",
+        ]],
+        ["Feinberg", "research", [
+          "Feinberg School of Medicine", "Northwestern Medicine", "research intern", "research assistant",
+          "undergraduate research assistant", "undergraduate researcher", "research", "lab",
+        ]],
+      ]),
+      ...labeled("uncommon", [
+        ["Neuqua Valley", "HS", ["neuqua", "NVHS", "neuqua valley high school", "high school"]],
+        ["Wildcat Welcome", "University", [
+          "wildcat welcome PA", "PA", "peer advisor", "peer adviser", "OSTE",
+          "Office of Student Transition Experiences", "orientation",
+        ]],
+        ["Speech Team", "HS", ["speech team captain", "speech"]],
+        ["KD", "University", ["Kappa Delta", "ΚΔ", "kappa delta house", "KD house", "sorority", "greek life"]],
+        ["Prindle Lab", "research", ["prindle"]],
+        ["Remote Area Medical", "University", ["RAM"]],
+        ["Rock Climbing Club", "University", ["climbing club", "rock climbing", "climbing", "climb"]],
+        ["Ski Club", "University", ["skiing", "ski"]],
+        ["Pre-Med Society", "University", ["undergraduate pre-med society", "premed society", "pre med", "premed"]],
+        ["Kripa Montessori", "volunteer", ["kripa", "montessori"]],
+        ["McCormick", "work", [
+          "McCormick School of Engineering", "Health Systems Engineering", "health systems engineering research group",
+          "curriculum development committee", "curriculum development",
+        ]],
+        ["STEAM Dream", "nonprofit", ["STEAM Dream Team", "co-founder", "cofounder", "STEAM"]],
+      ]),
+      ...labeled("clever", [["Segal Design Institute", "University", ["segal", "segal design", "design institute"], "fade DTC"]]),
+      ...labeled("rare", [
+        ["Ascension", "work", ["ascension health", "alexian brothers"]],
+        ["NU KDance", "University", [
+          "kdance", "k dance", "k-dance", "northwestern kdance", "northwestern k dance", "korean dance",
+          "kpop dance", "k-pop dance", "kpop",
+        ]],
+        ["Field Museum", "internship", ["field", "women in science intern", "digital learning intern"]],
+        ["Endeavor Health", "work", ["endeavor", "patient care technician", "PCT", "evanston hospital", "hospital", "CNA"]],
+        ["Cross Country", "HS", ["XC", "varsity cross country"]],
+        ["Peter Lab", "research", ["peter"]],
+        ["Piano", "HS", ["piano level 12", "ISMTA"]],
+      ]),
+      ...labeled("legendary", [
+        ["ACCESS Centro Médico", "work", ["access centro medico", "access", "centro medico", "centro medico san rafael", "medical scribe", "scribe"]],
+        ["Fresenius Kabi", "internship", ["fresenius", "kabi", "disposables engineering intern", "engineering intern"]],
+        ["VEX Robotics", "HS", ["vex", "robotics"]],
+        ["National French Honor Society", "HS", ["french honor society", "NFHS", "french", "honor society"]],
+        ["Science ARC", "HS", ["science arc mentor", "arc"]],
+        ["Buds Ambulance", "work", ["buds", "EMT", "ambulance"]],
+      ]),
+      ...labeled("nidion", [["DECA", "HS", [], "What the hecka? Join DECA!"]]),
     ],
   },
   {

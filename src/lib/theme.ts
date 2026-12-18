@@ -1,5 +1,5 @@
 import type { Tier } from "../data/prompts.ts";
-import { BLUEBERRY, CAKE, CRY, SQUISHY, DOG, HEART, type Sprite } from "./sprites.ts";
+import { BLUEBERRY, BRAIN, CAKE, CRY, SQUISHY, DOG, HEART, type Sprite } from "./sprites.ts";
 
 export interface TierLook {
   color: string;
@@ -11,6 +11,7 @@ export interface TierLook {
 export const TIER_LOOK: Record<Tier, TierLook> = {
   common: { color: "#bdb8e0", sprite: SQUISHY, creature: "a squishy", line: "Everyone knew that one." },
   uncommon: { color: "#e0a46a", sprite: DOG, creature: "Mando", line: "Okay, you actually know her." },
+  clever: { color: "#ffa3c8", sprite: BRAIN, creature: "a big brain", line: "Too clever." },
   rare: { color: "#ff5a64", sprite: HEART, creature: "a heart", line: "Deep lore. Respect." },
   legendary: { color: "#a58bff", sprite: BLUEBERRY, creature: "a blue nut", line: "Who told you that?!" },
   nidion: { color: "#ff7ad9", sprite: CAKE, creature: "the birthday cake", line: "One in a Nidion." },

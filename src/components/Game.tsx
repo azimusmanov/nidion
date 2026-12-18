@@ -302,19 +302,7 @@ export default function Game() {
                 {PROMPTS.length} questions about Nidhi. {GAME.secondsPerPrompt} seconds of air each. One
                 answer per question. <em>The rarer the answer, the deeper you sink.</em>
               </p>
-              <ul className="legend">
-                {(Object.keys(TIERS) as Tier[]).filter((t) => t !== "nidion").map((tier) => (
-                  <li key={tier}>
-                    <span className="legend-sprite">
-                      <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
-                    </span>
-                    <span className="label" style={{ color: TIER_LOOK[tier].color }}>
-                      {TIERS[tier].label}
-                    </span>
-                    <span className="legend-m">+{TIERS[tier].points}m</span>
-                  </li>
-                ))}
-              </ul>
+              <TierLegend />
               <form
                 className="name-field"
                 onSubmit={(e) => {
@@ -770,6 +758,11 @@ function Results({
             );
           })}
         </ol>
+
+        <p className="done-title">
+          Tiers <span>points per answer</span>
+        </p>
+        <TierLegend compact />
       </div>
 
       <div className="done-actions">
@@ -823,7 +816,7 @@ function restore(saved: SavedRound[]): RoundResult[] {
 function devResults(): RoundResult[] {
   const picks: (Answer | null)[] = PROMPTS.map(() => null);
   const pending = new Set(PROMPTS.map((_, i) => i));
-  for (const tier of ["nidion", "legendary", "rare", "uncommon", "common"] as Tier[]) {
+  for (const tier of ["nidion", "legendary", "rare", "clever", "uncommon", "common"] as Tier[]) {
     const i = [...pending].find((k) => PROMPTS[k].answers.some((a) => a.tier === tier));
     if (i === undefined) continue;
     const options = PROMPTS[i].answers.filter((a) => a.tier === tier);
@@ -844,7 +837,26 @@ function devResults(): RoundResult[] {
   }));
 }
 
-const BROWSE_ORDER: Tier[] = ["nidion", "legendary", "rare", "uncommon", "common"];
+/** Every tier's picture, name and points (start screen + end screen). */
+function TierLegend({ compact = false }: { compact?: boolean }) {
+  return (
+    <ul className={`legend${compact ? " legend-compact" : ""}`}>
+      {(Object.keys(TIERS) as Tier[]).map((tier) => (
+        <li key={tier}>
+          <span className="legend-sprite">
+            <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
+          </span>
+          <span className="label" style={{ color: TIER_LOOK[tier].color }}>
+            {TIERS[tier].label}
+          </span>
+          <span className="legend-m">+{TIERS[tier].points}m</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const BROWSE_ORDER: Tier[] = ["nidion", "legendary", "rare", "clever", "uncommon", "common"];
 const BROWSE_PAGE = 100;
 
 /** Every answer for one question, filterable by tier and searchable. */

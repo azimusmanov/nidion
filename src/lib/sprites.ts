@@ -143,6 +143,24 @@ export const CAKE: Sprite = {
   colors: { f: "#ffe27a", F: "#ff9f43", c: "#9fd8ff", p: "#b83d7a", P: "#ff8fc4", s: "#fff3a8", W: "#fff1e0", b: "#c9c3db" },
 };
 
+/** 🧠 Too Clever (legend only for now). */
+export const BRAIN: Sprite = {
+  rows: [
+    "....oooooo....",
+    "..ooPPpPPPoo..",
+    ".oPPPpPPpPPPo.",
+    "oPPpPPPpPPPpPo",
+    "oPpPPpPPpPPPpo",
+    "oPPPpPPpPPpPPo",
+    "oPpPPPpPPPPpPo",
+    ".oPPpPPpPpPPo.",
+    "..oooPPPPooo..",
+    ".....oPPo.....",
+    "......oo......",
+  ],
+  colors: { o: "#b8467e", P: "#ffa3c8", p: "#e0679f" },
+};
+
 /** Ran out of time: 😭. */
 export const CRY: Sprite = {
   rows: [

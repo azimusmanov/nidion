@@ -14,7 +14,7 @@
 //  Run `npm run test:match` after editing to catch duplicate/conflicting answers.
 // ─────────────────────────────────────────────────────────────
 
-export type Tier = "common" | "uncommon" | "rare" | "legendary" | "nidion";
+export type Tier = "common" | "uncommon" | "clever" | "rare" | "legendary" | "nidion";
 
 export interface Answer {
   text: string;
@@ -42,10 +42,11 @@ export const GAME = {
 };
 
 /** Meters gained per tier. A miss or timeout is 0. */
-/** "nidion" is a secret top tier: it isn't shown in the intro legend. */
+/** Order here is the order everywhere (legends, tier keys): least → most points. */
 export const TIERS: Record<Tier, { points: number; label: string; emoji: string }> = {
   common: { points: 10, label: "Common", emoji: "🪨" },
   uncommon: { points: 30, label: "Ball", emoji: "🐕" },
+  clever: { points: 50, label: "Too Clever", emoji: "🧠" },
   rare: { points: 60, label: "Rare", emoji: "🫀" },
   legendary: { points: 85, label: "Deep Cut", emoji: "🫐" },
   nidion: { points: 100, label: "One in a Nidion", emoji: "🎂" },
@@ -73,7 +74,7 @@ type PersonEntry = string | { name: string; aliases?: string[]; note?: string };
 /** Data warnings collected while building answers (printed by the checker). */
 export const DATA_NOTES: string[] = [];
 
-const TIER_ASC: Tier[] = ["common", "uncommon", "rare", "legendary", "nidion"];
+const TIER_ASC: Tier[] = ["common", "uncommon", "clever", "rare", "legendary", "nidion"];
 const nameKey = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
 const firstName = (s: string) => s.trim().split(/\s+/)[0];
 

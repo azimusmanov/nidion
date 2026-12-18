@@ -235,8 +235,12 @@ input {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 6px;
+}
+
+.legend-compact {
+  gap: 10px 4px;
 }
 
 .legend li {

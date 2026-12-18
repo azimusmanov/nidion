@@ -422,7 +422,7 @@ export default function Game() {
                   <span>{TIER_LOOK[last.answer.tier].found}</span>
                 </p>
                 <p className="reveal-line">{noteFor(last.answer) ?? TIER_LOOK[last.answer.tier].line}</p>
-                {cakeCount > 1 && <p className="reveal-cake">{cakeAgain(cakeCount)}</p>}
+                {last.answer.tier === "nidion" && cakeCount > 1 && <p className="reveal-cake">{cakeAgain(cakeCount)}</p>}
               </>
             ) : (
               <>

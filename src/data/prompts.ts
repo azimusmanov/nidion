@@ -637,7 +637,7 @@ export const PROMPTS: Prompt[] = [
       // Deep Cut, added by request (not on her playlists)
       ...tier("legendary", [{ text: "Brutalismus 3000", aliases: ["brutalismus3000", "Brutalismus"] }]),
       // One in a Nidion (secret tier)
-      { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "999 4ever" },
+      { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "WASTED, GTA LOVE BITCHES WASTEDD" },
       // Too clever
       { text: "Lucy Bedroque", aliases: ["Bedroque"], tier: "clever", note: "MARRIED TO MY JEWELER" }, // 9 on her playlists
       { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"], tier: "clever", note: "AH YEAAAA" }, // 34
@@ -887,12 +887,12 @@ export const PROMPTS: Prompt[] = [
         "Ali", "Phillip Jenouri",
         { name: "Reid Strickland", aliases: ["Reed", "Read", "Reed Strickland", "Read Strickland"] },
         "Mohammed", "Caitlyn", "Isabella Brady-Peters",
-        "Ethan Weingust", "Wanhan Sun",
+        "Ethan Weingust", "Wanhan Sun", "Arjun Cherukuri", "Jamie Obala",
       ],
       rare: [
         "Henry Peifer", "Tate Darin", "Avantika Singh", "Cheryl Zeng",
-        { name: "Christian Edwards", aliases: ["Christian", "Christian N word", "Edwards", "Neisler", "Christian Neisler"] }, "Mattia", "Simran", "Arjun Cherukuri",
-        "Jamie Obala", "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
+        { name: "Christian Edwards", aliases: ["Christian", "Christian N word", "Edwards", "Neisler", "Christian Neisler"] }, "Mattia", "Simran",
+        "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
         "Sean Qin", "Jovana", "Rohit Seshadri", { name: "Nathan R", aliases: ["Brick"] }, "Manash Dugar", "Alberto",
         "Conrad Booker", "Takeshi Chang", "Milo Fernandez", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },
         { name: "Jonah Kim", aliases: ["Jonah K"] }, "Faylyn", "Romir", "Karl Barnickol",

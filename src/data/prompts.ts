@@ -162,10 +162,10 @@ export const PROMPTS: Prompt[] = [
         /* 84 */ { text: "Kanye West", aliases: ["Kanye"] },
         /* 82 */ "Drake",
         /* 75 */ "The Strokes",
+        "Juice WRLD", // moved up from Deep Cut by hand
       ]),
       // Ball (6-74 times): 290 artists
       ...tier("uncommon", [
-        "Juice WRLD", // moved up from Deep Cut by hand
         /* 73 */ "John Powell",
         /* 69 */ "Kali Uchis",
         /* 64 */ "Mac DeMarco",

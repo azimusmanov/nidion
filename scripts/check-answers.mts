@@ -196,7 +196,7 @@ const spot: [string, string, string | null][] = [
   ["hrchat", "nahh", "nahh"],
   ["hrchat", "nah", "nah"],
   ["hrchat", "yall", "y'all"],
-  ["hrchat", "blueberry nut", "blueberry nut"],
+  ["hrchat", "blueberry nut", "blue nut"],
   ["hrchat", "blue nut", "blue nut"],
   ["hrchat", "im so fucking sorry", "im so fucking sorry"],
   ["hrchat", "so sorry", "im so fucking sorry"],

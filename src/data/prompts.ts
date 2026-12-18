@@ -855,7 +855,6 @@ export const PROMPTS: Prompt[] = [
         "lol", { text: "cuz", aliases: ["cause", "cus"] }, { text: "imma", aliases: ["ima"] }, "okok",
         { text: "y'all", aliases: ["u guys", "you guys"] }, "need to", "mexican mango",
         { text: "im so fucking sorry", aliases: ["so sorry", "im so freaking sorry", "i'm so fucking sorry", "im so sorry"] },
-        "blueberry nut",
       ]),
       // Ball
       ...tier("uncommon", [
@@ -882,7 +881,7 @@ export const PROMPTS: Prompt[] = [
         "ur gonna", "take it for me", "js write on my hand",
       ]),
       // One in a Nidion
-      { text: "blue nut", aliases: ["blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
+      { text: "blue nut", aliases: ["blueberry nut", "blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
     ],
   },
   {

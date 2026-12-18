@@ -603,20 +603,18 @@ export const PROMPTS: Prompt[] = [
         "фрози", "ジミー", "加島優", "明美圭一", "田村唯", "百合絢斗", "矢口恭介", "糸目幸士郎", "遠野高志", "高橋　洋子", "鹿谷樹",
       ]),
       // Hand-picked by Azim (Dec 17): these override the frequency tiers above.
-      // Common: /* 9 */ Lucy Bedroque, /* 106 */ 2hollis, /* 0, not on her playlists */ Skrillex,
+      // Common: /* 106 */ 2hollis, /* 0, not on her playlists */ Skrillex,
       //         /* 35 */ Snow Strippers, /* 4 */ John Summit
       ...tier("common", [
-        { text: "Lucy Bedroque", aliases: ["Bedroque"] },
         "2hollis",
         "Skrillex",
         { text: "Snow Strippers", aliases: ["Snow Stripper"] },
         "John Summit",
       ]),
-      // Ball: /* 5 */ Ninajirachi, /* 4 */ Ken Carson, /* 34 */ Playboi Carti, + Madeon, Slayer, Osamason (0)
+      // Ball: /* 5 */ Ninajirachi, /* 4 */ Ken Carson, + Madeon, Slayer, Osamason (0)
       ...tier("uncommon", [
         "Ninajirachi",
         "Ken Carson",
-        { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"] },
         // not on her playlists, added by request
         "Madeon",
         "Slayer",
@@ -627,6 +625,8 @@ export const PROMPTS: Prompt[] = [
       // One in a Nidion (secret tier)
       { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "999 4ever" },
       // Too clever
+      { text: "Lucy Bedroque", aliases: ["Bedroque"], tier: "clever", note: "MARRIED TO MY JEWELER" }, // 9 on her playlists
+      { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"], tier: "clever", note: "AH YEAAAA" }, // 34
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "clever", note: "idk if I'm on the playlist, but close enough" },
     ],
   },
@@ -836,3 +836,39 @@ export const PROMPTS: Prompt[] = [
     }),
   },
 ];
+
+// ─── extra spellings for the music question ──────────────────
+// Nicknames, abbreviations and common misspellings, added on top of the
+// generated list. Skipped on purpose: "Ye" (a separate artist "Ye" is on her
+// playlists), "Hollis" (also its own artist), bare "Nina" (Nina Simone).
+// "Lucy" → Lucy Bedroque (9) over Lucy Dacus (1); "Frank" → Frank Ocean (88)
+// over Frank Sinatra (14).
+const MUSIC_ALIASES: Record<string, string[]> = {
+  "Lana Del Rey": ["LDR", "Lana Del Ray", "Del Rey"],
+  "David Bowie": ["Bowie"],
+  "Arctic Monkeys": ["AM", "Arctic Monkey", "Arctic"],
+  "Tame Impala": ["Tame"],
+  "Frank Ocean": ["Frank", "Frank Oceans"],
+  "The Weeknd": ["The Weekend", "Abel"],
+  "Kanye West": ["Yeezy"],
+  Drake: ["Drizzy"],
+  Mitski: ["Mitsky"],
+  "2hollis": ["two hollis"],
+  "Lucy Bedroque": ["Lucy"],
+  "Playboi Carti": ["Playboi"],
+  Skrillex: ["Skrilex"],
+  "John Summit": ["Summit"],
+  "Ken Carson": ["Ken"],
+  Ninajirachi: ["Jirachi"],
+};
+{
+  const music = PROMPTS.find((p) => p.id === "spotify");
+  for (const [name, extra] of Object.entries(MUSIC_ALIASES)) {
+    const a = music?.answers.find((x) => x.text === name);
+    if (!a) {
+      DATA_NOTES.push(`spotify: no answer named "${name}" for the extra spellings`);
+      continue;
+    }
+    a.aliases = [...(a.aliases ?? []), ...extra];
+  }
+}

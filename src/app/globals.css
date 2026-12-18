@@ -673,8 +673,9 @@ input {
   max-width: 460px;
   width: 100%;
   padding: 20px 16px 22px;
-  /* closest-side keeps the fade inside the box, so no hard rectangle edge over the scene */
-  background: radial-gradient(closest-side at 50% 45%, rgba(5, 18, 34, 0.9), rgba(5, 18, 34, 0.78) 70%, transparent);
+  /* solid backing with a feathered edge (blurred shadow), so text reads over the bright scene */
+  background: rgba(5, 18, 34, 0.8);
+  box-shadow: 0 0 36px 28px rgba(5, 18, 34, 0.8);
 }
 
 .reveal > * {
@@ -1326,4 +1327,89 @@ input {
 
 .browser {
   animation: drop-in 0.35s var(--ease-out) both;
+}
+
+/* ─── legibility on the bright blue/green scene ─────────────
+   Same text colors; adds a dark pixel outline, a touch more size on the
+   tiniest labels, and darker backings where text sits on the scene. */
+:root {
+  --ol: rgba(3, 13, 26, 0.95);
+  --pix-outline: -1px -1px 0 var(--ol), 1px -1px 0 var(--ol), -1px 1px 0 var(--ol), 1px 1px 0 var(--ol),
+    0 2px 0 var(--ol);
+  --panel: rgba(5, 18, 34, 0.93);
+}
+
+/* title screen: text straight on the sky */
+.title-block {
+  padding: 10px 14px 12px;
+  background: radial-gradient(closest-side, rgba(4, 18, 34, 0.5), rgba(4, 18, 34, 0.25) 70%, transparent);
+}
+.eyebrow,
+.tagline {
+  font-size: 12px;
+  text-shadow: var(--pix-outline), 2px 4px 0 var(--purple-deep);
+}
+.legend .label {
+  font-size: 9px;
+}
+
+/* HUD + depth ruler */
+.hud-box {
+  background: rgba(5, 16, 32, 0.92);
+}
+.hud-box .label,
+.hud-mid .label {
+  font-size: 9px;
+}
+.hud-mid .label,
+.ruler span {
+  text-shadow: var(--pix-outline);
+}
+.ruler span {
+  font-size: 10px;
+}
+
+/* question footer + feedback */
+.q-foot {
+  font-size: 11px;
+}
+.suggest-sub {
+  font-size: 10px;
+}
+
+/* answer reveal: everything sits on the scene */
+.reveal-tier {
+  text-shadow: var(--pix-outline), 0 0 12px currentColor, 3px 4px 0 rgba(0, 0, 0, 0.7);
+}
+.reveal-answer,
+.reveal-points,
+.reveal-cake {
+  text-shadow: var(--pix-outline), 0 3px 0 rgba(0, 0, 0, 0.55);
+}
+.reveal-line {
+  font-size: 13px;
+  text-shadow: var(--pix-outline);
+}
+
+/* end screen */
+.done-head {
+  background: rgba(5, 16, 32, 0.88);
+  box-shadow: 0 0 0 var(--px) rgba(5, 16, 32, 0.88);
+}
+.done-head .label,
+.rank {
+  text-shadow: var(--pix-outline);
+}
+.rank {
+  font-size: 14px;
+}
+.done-title span,
+.divelog-grid,
+.divelog-n,
+.ranks-range,
+.browser-count {
+  font-size: 10px;
+}
+.row-q {
+  font-size: 9px;
 }

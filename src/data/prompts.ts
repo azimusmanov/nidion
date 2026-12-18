@@ -156,7 +156,6 @@ export const PROMPTS: Prompt[] = [
         /* 123 */ "Mitski",
         /* 120 */ "Arctic Monkeys",
         /* 116 */ "Radiohead",
-        /* 106 */ "2hollis",
         /* 89 */ "Tame Impala",
         /* 88 */ "Frank Ocean", "The Weeknd",
         /* 84 */ { text: "Kanye West", aliases: ["Kanye"] },
@@ -182,8 +181,8 @@ export const PROMPTS: Prompt[] = [
         /* 38 */ "The Neighbourhood",
         /* 37 */ { text: "Charli xcx", aliases: ["Charli"] }, "Megan Thee Stallion",
         /* 36 */ "Clairo", "i don't like mirrors",
-        /* 35 */ "fun.", "Snow Strippers",
-        /* 34 */ "Fetty Wap", "Modern Baseball", "Playboi Carti",
+        /* 35 */ "fun.",
+        /* 34 */ "Fetty Wap", "Modern Baseball",
         /* 33 */ "Childish Gambino", "Pink Floyd",
         /* 31 */ "Gorillaz", "Paramore",
         /* 30 */ "Ariana Grande", "Rihanna",
@@ -219,7 +218,7 @@ export const PROMPTS: Prompt[] = [
       // Ball (4-9 times): 307 artists
       ...tier("uncommon", [
         /* 9 */ "Berlin Philharmonic", "Black Eyed Peas", "Car Seat Headrest", "Cults", "Duo Blanc & Noir",
-        "fakemink", "Harry Styles", "LE SSERAFIM", "Lil Wayne", "Lucy Bedroque", "Martha Argerich",
+        "fakemink", "Harry Styles", "LE SSERAFIM", "Lil Wayne", "Martha Argerich",
         "Mother Mother", "Panic! At The Disco", "Pharrell Williams", "Sexyy Red", "Taylor Swift",
         "Tears For Fears", "The Cars", "The Lumineers", "Tiësto", "Ty Dolla $ign", "wave to earth",
         /* 8 */ "Adrianne Lenker", "Amanda Seyfried", "Backflip Studios", "Bee Gees", "BJ Lips", "Bo Burnham",
@@ -247,7 +246,7 @@ export const PROMPTS: Prompt[] = [
         "Cyndi Lauper", "Dent May", "Don McLean", "EJAE", "Eminem", "Father John Misty", "Galantis", "Her's",
         "Hot Mulligan", "Hozier", "Indila", "J Balvin", "Jet", "Jhené Aiko", "Justin Timberlake", "Kaliii",
         "Kirill Petrenko", "La Femme", "Latto", "Le Tigre", "Leslie Odom Jr.", "Liquid Stranger", "Maroon 5",
-        "Moral", "Ms. Lauryn Hill", "Ninajirachi", "Nine Inch Nails", "Pink Butter", "Ravyn Lenae",
+        "Moral", "Ms. Lauryn Hill", "Nine Inch Nails", "Pink Butter", "Ravyn Lenae",
         "Rex Orange County", "Rick Ross", "Rico Ace", "Sabrina Carpenter", "Saint Queen",
         "Slaughter Beach, Dog", "Stellan Skarsgård", "Steve Aoki", "Stromae", "Stunna Girl", "Talking Heads",
         "The Internet", "The Velvet Underground", "Tila Tsoli", "Timmy Trumpet", "Vendredi sur Mer",
@@ -258,8 +257,8 @@ export const PROMPTS: Prompt[] = [
         "Earth, Wind & Fire", "Easy Honey", "Edward Maya", "Elvis Presley", "Erik Loo", "Ethel Cain",
         "Fall Out Boy", "Flight Patterns", "Flyleaf", "Frat Mouse", "Fujii Kaze", "Gracie Abrams",
         "Gym Class Heroes", "Halsey", "Harry Belafonte", "Hospital Bracelet", "HUNTR/X", "it's murph",
-        "Jason Richardson", "JB3", "JENNIE", "Jeremih", "Jim Croce", "John Summit", "Julia Wolf", "Kacy Hill",
-        "Katherine Lynn-Rose", "Kellin Quinn", "Ken Carson", "Kim Petras", "Kyle Landry", "Labrinth", "les",
+        "Jason Richardson", "JB3", "JENNIE", "Jeremih", "Jim Croce", "Julia Wolf", "Kacy Hill",
+        "Katherine Lynn-Rose", "Kellin Quinn", "Kim Petras", "Kyle Landry", "Labrinth", "les",
         "Lil Tecca", "Lil Yachty", "Lin-Manuel Miranda", "London Philharmonic Orchestra", "Lucky Daye",
         "Lynyrd Skynyrd", "Major Lazer", "Marcy Playground", "Marvin Gaye", "McCafferty", "Melanie Martinez",
         "MF DOOM", "Miley Cyrus", "Nayer", "Nobu Woods", "Pond", "REI AMI", "Rick Springfield", "Robin Schulz",
@@ -580,6 +579,22 @@ export const PROMPTS: Prompt[] = [
         "Zachary Levi", "ZAPRAVKA", "Zay Hilfigerrr", "Zayion McCall", "Zeki Müren", "Ziv Zaifman",
         "ZOMBIES – Cast", "ZZ Top", "Édith Piaf", "Ñengo Flow", "Øneheart", "Блестящие", "Глюк'oZa", "Планка",
         "фрози", "ジミー", "加島優", "明美圭一", "田村唯", "百合絢斗", "矢口恭介", "糸目幸士郎", "遠野高志", "高橋　洋子", "鹿谷樹",
+      ]),
+      // Hand-picked by Azim (Dec 17): these override the frequency tiers above.
+      // Common: /* 9 */ Lucy Bedroque, /* 106 */ 2hollis, /* 0, not on her playlists */ Skrillex,
+      //         /* 35 */ Snow Strippers, /* 4 */ John Summit
+      ...tier("common", [
+        { text: "Lucy Bedroque", aliases: ["Bedroque"] },
+        "2hollis",
+        "Skrillex",
+        { text: "Snow Strippers", aliases: ["Snow Stripper"] },
+        "John Summit",
+      ]),
+      // Ball: /* 5 */ Ninajirachi, /* 4 */ Ken Carson, /* 34 */ Playboi Carti
+      ...tier("uncommon", [
+        "Ninajirachi",
+        "Ken Carson",
+        { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"] },
       ]),
       // One in a Nidion (secret tier)
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "nidion", note: "idk if I'm on the playlist, but close enough" },

@@ -139,6 +139,20 @@ function labeled(t: Tier, list: LabeledEntry[]): Answer[] {
   }));
 }
 
+/**
+ * Courses: shown as "EA 1 · GEN_ENG 205-1" (or just the name for AP classes
+ * with no code). The name and the course code also match on their own.
+ */
+type CourseEntry = [name: string, code: string | null, aliases?: string[], note?: string];
+function courses(t: Tier, list: CourseEntry[]): Answer[] {
+  return list.map(([name, code, aliases = [], note]) => ({
+    text: code ? `${name} · ${code}` : name,
+    aliases: [...(code ? [name, code] : []), ...aliases],
+    tier: t,
+    ...(note ? { note } : {}),
+  }));
+}
+
 /** Shorthand for a plain list of answers that share a tier. */
 function tier(t: Tier, list: (string | Omit<Answer, "tier">)[]): Answer[] {
   return list.map((a) => (typeof a === "string" ? { text: a, tier: t } : { ...a, tier: t }));
@@ -630,16 +644,96 @@ export const PROMPTS: Prompt[] = [
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "clever", note: "idk if I'm on the playlist, but close enough" },
     ],
   },
+  // Replaced by the classes question below (Dec 17): fewest answers, and it overlaps
+  // the clubs/orgs/company question. Kept for reference:
+  // {
+  //   id: "orgs",
+  //   question: "Name a club or org Nidhi has been in",
+  //   answers: [
+  //     { text: "Run club", aliases: ["running club"], tier: "common" },
+  //     { text: "KASA", tier: "uncommon" },
+  //     { text: "TASA", tier: "uncommon" },
+  //     { text: "NEMO", tier: "uncommon" },
+  //     { text: "RAM", tier: "rare" },
+  //     { text: "Girl Gains", tier: "rare" },
+  //   ],
+  // },
   {
-    id: "orgs",
-    question: "Name a club or org Nidhi has been in",
+    // Northwestern classes + AP credit (Dec 17). Each course is its own answer.
+    // A bare sequence name ("EA", "DTC", "gen chem", "orgo", "calc"...) matches the
+    // lowest-numbered course in it, since each question takes one answer per dive.
+    id: "classes",
+    question: "Name a class Nidhi has gotten credit for",
+    hint: "Northwestern or AP",
     answers: [
-      { text: "Run club", aliases: ["running club"], tier: "common" },
-      { text: "KASA", tier: "uncommon" },
-      { text: "TASA", tier: "uncommon" },
-      { text: "NEMO", tier: "uncommon" },
-      { text: "RAM", tier: "rare" },
-      { text: "Girl Gains", tier: "rare" },
+      ...courses("common", [
+        ["EA 1", "GEN_ENG 205-1", ["EA", "EA1", "engineering analysis", "engineering analysis 1", "eng analysis 1", "gen eng 205-1", "205-1"]],
+        ["EA 3", "GEN_ENG 205-3", ["EA3", "engineering analysis 3", "gen eng 205-3", "205-3"]],
+        ["Orgo 1", "CHEM 215-1", [
+          "orgo", "ochem", "organic chem", "organic chemistry", "orgo 1", "ochem 1", "o chem", "organic chem 1",
+          "organic chemistry 1", "chem 215", "215-1",
+        ]],
+        ["Orgo Lab 1", "CHEM 235-1", ["orgo lab", "ochem lab", "organic lab", "organic chem lab", "chem 235", "235-1"]],
+        ["Gen Chem 1", "CHEM 151", ["gen chem", "general chemistry", "chem", "gen chem 1", "general chemistry 1", "chem 151", "151"]],
+        ["Prob & Stats", "GEN_ENG 231", [
+          "prob and stats", "probability and statistics", "probstat", "stats", "engineering stats", "gen eng 231", "231",
+        ]],
+      ]),
+      ...courses("uncommon", [
+        ["DTC 1", "DSGN 106-1", ["DTC", "DTC1", "design thinking", "design thinking 1", "design thinking and communication", "design thinking and communication 1", "dsgn 106-1"]],
+        ["Gen Chem 2", "CHEM 152", ["gen chem 2", "general chemistry 2", "chem 152", "152"]],
+        ["Gen Chem Lab 1", "CHEM 161", ["gen chem lab", "chem lab", "general chemistry lab", "gen chem lab 1", "chem lab 1", "chem 161"]],
+        ["Gen Chem Lab 2", "CHEM 162", ["gen chem lab 2", "chem lab 2", "chem 162"]],
+        ["Thermo", "BMD_ENG 250", ["thermodynamics", "BME thermo", "bmd eng 250", "bme 250"]],
+        ["Multivariable Calc", "MATH 228-2", [
+          "multi", "multivar", "multivariable", "calc 3", "vector calc", "MENU math", "math 228", "228-2",
+        ]],
+        ["Cell Bio", "BIOL_SCI 202", ["cell biology", "bio 202", "biol sci 202", "intro bio"]],
+        ["Intro to BME", "BMD_ENG 101", ["intro to biomedical engineering", "BME 101", "bmd eng 101", "biomed 101", "intro bme"]],
+        ["Biostats", "BMD_ENG 220", ["biostat", "biostatistics", "biomedical statistics", "BME 220", "bmd eng 220"]],
+        ["Calc 1 (AP)", "MATH 220-1", [
+          "calc", "calculus", "calc 1", "AP calc", "calc AB", "AP calc AB", "single variable", "differential calculus",
+          "math 220-1", "220-1",
+        ]],
+        ["Calc 2 (AP)", "MATH 220-2", ["calc 2", "integral calc", "integral calculus", "math 220-2", "220-2"]],
+        ["AP Bio", null, ["AP biology"]],
+      ]),
+      ...courses("clever", [
+        ["PATH", "PRDV 200", ["personal development", "Personal Development StudioLab", "studiolab", "prdv 200"], "Shoutout Jacob Jensen"],
+      ]),
+      ...courses("rare", [
+        ["DTC 2", "DSGN 106-2", ["DTC2", "design thinking 2", "design thinking and communication 2", "dsgn 106-2"]],
+        ["Genetics & Evolution", "BIOL_SCI 203", ["genetics", "gen and evo", "genetics and evolution", "evolution", "bio 203", "biol sci 203"]],
+        ["Intro Psych (AP)", "PSYCH 110", ["psych", "intro psych", "AP psych", "psychology", "psych 110"]],
+        ["Cell & Molecular Lab", "BIOL_SCI 232", ["cell bio lab", "bio lab", "cell and molecular lab", "bio 232"]],
+        ["Genetics & Molecular Lab", "BIOL_SCI 233", ["genetics lab", "bio lab 2", "genetics and molecular lab", "bio 233"]],
+        ["Intro to Sociology", "SOCIOL 110", ["intro soc", "soc 110", "sociology", "intro to soc", "sociol 110"]],
+        ["Intermediate Comp", "ENGLISH 205", ["intermediate composition", "inter comp", "comp", "english 205"]],
+        ["McCormick First-Year Experience 1", "PRDV 101-1", ["MFYE", "FYE", "MFYE 1", "FYE 1", "first year experience", "prdv 101-1"]],
+        ["McCormick First-Year Experience 2", "PRDV 101-2", ["MFYE 2", "FYE 2", "prdv 101-2"]],
+        ["AP Chem", null, ["AP chemistry"]],
+        ["AP World History", null, ["AP world", "APWH", "world history"]],
+        ["AP Gov", null, ["AP government", "AP gopo", "gov", "poli sci", "AP comp gov"]],
+      ]),
+      ...courses("legendary", [
+        ["EA 4", "GEN_ENG 205-4", ["EA4", "engineering analysis 4", "gen eng 205-4", "205-4"]],
+        ["EA 2 Peer-Guided Study", "GEN_ENG 205-SG-2", ["EA peer study", "EA study group", "peer-guided study", "peer guided study", "PGS"]],
+        ["Health, Biomedicine, Culture & Society", "SOCIOL 220", [
+          "soc 220", "health and society", "medical sociology", "med soc", "sociol 220",
+          "health biomedicine culture and society",
+        ]],
+        ["DTC Writing 1", "ENGLISH 106-1", ["DTC writing", "writing in special contexts", "writing in special contexts 1", "english 106-1", "DTC english 1", "DTC english"]],
+        ["DTC Writing 2", "ENGLISH 106-2", ["writing in special contexts 2", "english 106-2", "DTC english 2"]],
+        ["AP Lang", null, ["AP english language", "APLAC", "lang"]],
+        ["AP Lit", null, ["AP english literature", "lit"]],
+        ["Intro Programming (AP)", "COMP_SCI 150", ["AP CS", "APCSA", "AP comp sci", "AP computer science", "CS 150", "comp sci 150", "java"]],
+        ["Calc BC / Sequences & Series (AP)", "MATH 226", [
+          "calc BC", "AP calc BC", "sequences and series", "series", "math 226", "226",
+        ]],
+      ]),
+      ...courses("nidion", [
+        ["EA 2", "GEN_ENG 205-2", ["EA2", "engineering analysis 2", "gen eng 205-2", "205-2"], "Shady Gomaa added Nidhi on LinkedIn!"],
+      ]),
     ],
   },
   {
@@ -793,12 +887,12 @@ export const PROMPTS: Prompt[] = [
         "Ali", "Phillip Jenouri",
         { name: "Reid Strickland", aliases: ["Reed", "Read", "Reed Strickland", "Read Strickland"] },
         "Mohammed", "Caitlyn", "Isabella Brady-Peters",
-        "Ethan Weingust",
+        "Ethan Weingust", "Wanhan Sun",
       ],
       rare: [
         "Henry Peifer", "Tate Darin", "Avantika Singh", "Cheryl Zeng",
         { name: "Christian Edwards", aliases: ["Christian", "Christian N word", "Edwards", "Neisler", "Christian Neisler"] }, "Mattia", "Simran", "Arjun Cherukuri",
-        "Wanhan Sun", "Jamie Obala", "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
+        "Jamie Obala", "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
         "Sean Qin", "Jovana", "Rohit Seshadri", { name: "Nathan R", aliases: ["Brick"] }, "Manash Dugar", "Alberto",
         "Conrad Booker", "Takeshi Chang", "Milo Fernandez", { name: "Maddy Sparks", aliases: ["Maddy Sparksm"] },
         { name: "Jonah Kim", aliases: ["Jonah K"] }, "Faylyn", "Romir", "Karl Barnickol",

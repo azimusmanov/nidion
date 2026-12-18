@@ -81,6 +81,69 @@ export const DOG: Sprite = {
   colors: { B: "#a5683a", b: "#7a4a26", e: "#5e3519", k: "#2a1a10", n: "#1a1110", m: "#d6a36f", t: "#8a5530", c: "#d94b4b" },
 };
 
+/** Mando mid-paddle: the second frame of the doggy paddle in the water (legs kicked out). */
+export const DOG_PADDLE: Sprite = {
+  rows: [
+    ...DOG.rows.slice(0, 9),
+    "..B..B.....B...B..",
+    ".B....B...B.....B.",
+    "k......k.k.......k",
+  ],
+  colors: DOG.colors,
+};
+
+/** The player: Nidhi in a deep-dive suit, maroon hair floating inside a bubble helmet. Faces right. */
+export const DIVER: Sprite = {
+  rows: [
+    "......gggggg......",
+    "....ggGGGGGGgg....",
+    "...gGGHHHHHGGwg...",
+    "..gGHHHHhhHHGGwg..",
+    "..gHHHhHSSSSHGGg..",
+    ".gGHHHHSSSkSSkGGg.",
+    ".gGHHHHSSSSSSSGGg.",
+    ".gGHHHHSSSSSmSGGg.",
+    ".gGHHHHHSSSSSGGGg.",
+    "..gGHHHH.ssGGGGg..",
+    "..gGGHHHGssGGGGg..",
+    "...gggggggggggg...",
+    "..YYYYYYYYYYYYYY..",
+    "..YyyyyyyyyyyyyY..",
+    ".TTUUUUUUUUUUUU...",
+    ".TTUuuUUULUUUUUAA.",
+    ".TTUuUUUUUUUUUUUAa",
+    ".TTUUUUUUUUUUUU.aa",
+    ".TTRRRRRRRRRRRR...",
+    "..TUUUUUUUUUUUU...",
+    "...UUUUU..UUUUU...",
+    "...UUUUU..UUUUU...",
+    "...UUuU....UUuU...",
+    "...KKKKK...KKKKK..",
+    "..KKKKKK...KKKKKK.",
+  ],
+  colors: {
+    g: "#d8f3ff", // helmet rim
+    G: "rgba(150,210,255,0.28)", // glass
+    w: "#ffffff", // glare
+    H: "#7d1f35", // maroon hair
+    h: "#a8324c", // hair highlight
+    S: "#8b5a3c", // skin
+    s: "#6e4329", // neck shadow
+    k: "#1b1010", // eyes
+    m: "#5a2a1e", // smile
+    Y: "#e0a94a", // brass collar
+    y: "#a5722a",
+    U: "#26557f", // suit
+    u: "#3f7bb0", // suit highlight
+    A: "#26557f", // arm
+    a: "#1f2b38", // glove
+    L: "#ffe27a", // chest light
+    T: "#b8c2cc", // air tank
+    R: "#5a3522", // belt
+    K: "#1a2230", // boots
+  },
+};
+
 /** Rare tier: 🫀. */
 export const HEART: Sprite = {
   rows: [

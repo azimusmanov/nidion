@@ -43,6 +43,8 @@ const TOTAL_MS = GAME.secondsPerPrompt * 1000;
 /** Ranks are out of a perfect run: a One in a Nidion on every question (7 × 100 = 700m). */
 const MAX_DEPTH = PROMPTS.length * TIERS.nidion.points;
 const fmt = (n: number) => n.toLocaleString("en-US");
+/** One in a Nidion text is shiny gold (its picture and glow keep the tier's pink). */
+const goldIf = (tier: Tier) => (tier === "nidion" ? "gold-text" : "");
 /** Seconds the end screen waits for the goose to swim back up before fading in. */
 const surfaceDelay = (depth: number) => 0.7 + Math.min(2.6, depth / 220);
 const SUN_KEY = "nidion.sun";
@@ -408,12 +410,14 @@ export default function Game() {
             {last.answer ? (
               <>
                 <RevealSprite sprite={TIER_LOOK[last.answer.tier].sprite} color={lastColor} />
-                <p className="reveal-tier" style={{ color: lastColor }}>
+                <p className={`reveal-tier ${goldIf(last.answer.tier)}`} style={{ color: lastColor }}>
                   {TIERS[last.answer.tier].label}
                 </p>
                 <p className="reveal-answer">“{last.answer.text}”</p>
                 <p className="reveal-points">
-                  <span style={{ color: lastColor }}>+{last.points}m</span>
+                  <span className={goldIf(last.answer.tier)} style={{ color: lastColor }}>
+                    +{last.points}m
+                  </span>
                   <span className="dot">·</span>
                   <span>you found {TIER_LOOK[last.answer.tier].creature}</span>
                 </p>
@@ -722,7 +726,7 @@ function Results({
             >
               <span className="standings-rank">{r.rank}</span>
               <span
-                className="standings-name"
+                className={`standings-name ${goldIf(RANKS[rankIndex(r.depth)].tier)}`}
                 style={{ color: TIER_LOOK[RANKS[rankIndex(r.depth)].tier].color }}
                 title={RANKS[rankIndex(r.depth)].title}
               >
@@ -752,7 +756,7 @@ function Results({
                 <span className="ranks-emoji">{TIERS[rk.tier].emoji}</span>
                 <span className="ranks-range">{range}</span>
                 <span className="ranks-text">
-                  <b>{rk.title}.</b> {rk.line}
+                  <b className={goldIf(rk.tier)}>{rk.title}.</b> {rk.line}
                 </span>
               </li>
             );
@@ -846,7 +850,7 @@ function TierLegend({ compact = false }: { compact?: boolean }) {
           <span className="legend-sprite">
             <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
           </span>
-          <span className="label" style={{ color: TIER_LOOK[tier].color }}>
+          <span className={`label ${goldIf(tier)}`} style={{ color: TIER_LOOK[tier].color }}>
             {TIERS[tier].label}
           </span>
           <span className="legend-m">+{TIERS[tier].points}m</span>
@@ -934,7 +938,7 @@ function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | nu
               {a === mine && <em> · you</em>}
               {a.note && <small>{a.note}</small>}
             </span>
-            <span className="browser-pts">+{TIERS[a.tier].points}</span>
+            <span className={`browser-pts ${goldIf(a.tier)}`}>+{TIERS[a.tier].points}</span>
           </li>
         ))}
         {visible.length < shown.length && (

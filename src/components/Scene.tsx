@@ -7,7 +7,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { BLUEBERRY, CAKE, SQUISHY, DOG, GOOSE, HEART, SMALL_FISH, spriteSize, type Sprite } from "@/lib/sprites";
+import { BLUEBERRY, CAKE, DIVER, DOG, DOG_PADDLE, HEART, SMALL_FISH, SQUISHY, spriteSize, type Sprite } from "@/lib/sprites";
+
+/** How many rows of the diver sit under the waterline while she floats at the surface (chest-deep). */
+const FLOAT_DEPTH = 13;
 
 export type ScenePhase = "intro" | "playing" | "reveal" | "done";
 
@@ -306,7 +309,7 @@ export default function Scene(props: Props) {
     const drops: { x: number; y: number; vx: number; vy: number }[] = [];
     const rings: { r: number; life: number; color: string }[] = [];
 
-    const gs = spriteSize(GOOSE);
+    const gs = spriteSize(DIVER);
     const wy = (m: number) => SURF + 16 + m * PX_PER_M;
     let camY = 0;
     let gooseY = 0;
@@ -419,7 +422,7 @@ export default function Scene(props: Props) {
       ruler.style.right = `${6 * PX}px`;
 
       if (!initialized) {
-        gooseY = SURF - gs.h + 6;
+        gooseY = SURF - gs.h + FLOAT_DEPTH;
         initialized = true;
       }
     }
@@ -465,7 +468,7 @@ export default function Scene(props: Props) {
       // ── motion
       // "done" = surfacing: swim back up to the opening view of Kellogg
       const surfacing = p.phase === "done";
-      const restY = SURF - gs.h + 6;
+      const restY = SURF - gs.h + FLOAT_DEPTH;
       const targetGY = p.phase === "intro" || surfacing ? restY : wy(p.depth);
       const wasUnder = gooseY > SURF - 2;
       if (surfacing) {
@@ -689,7 +692,9 @@ export default function Scene(props: Props) {
         const isSilhouette = f.sprite === SMALL_FISH;
         // creatures sprites face right; the silhouette faces left
         const flip = isSilhouette ? f.dir === 1 : f.dir === -1;
-        const c = spriteCanvas(f.sprite, flip, isSilhouette ? "#040a18" : undefined);
+        // Mando doggy-paddles: swap between two leg poses a few times a second
+        const paddling = f.sprite === DOG && Math.floor(t * 5 + f.x * 0.01) % 2 === 1;
+        const c = spriteCanvas(paddling ? DOG_PADDLE : f.sprite, flip, isSilhouette ? "#040a18" : undefined);
         ctx.globalAlpha = f.alpha;
         ctx.drawImage(c, Math.round(f.x), sy(f.y + Math.sin(t + f.x * 0.05) * 1.5 - h / 2));
       }
@@ -741,7 +746,14 @@ export default function Scene(props: Props) {
           bubbles.push({ x: gxDraw + gs.w - 3, y: gyTop + 1, vy: -10 - Math.random() * 10, ph: Math.random() * 6, big: Math.random() < 0.3 });
         }
       }
-      ctx.drawImage(spriteCanvas(GOOSE), gxDraw, sy(gyTop));
+      ctx.drawImage(spriteCanvas(DIVER), gxDraw, sy(gyTop));
+      // floating: tint whatever is below the waterline so she looks chest-deep in the lagoon
+      if (gyTop < SURF && gyTop + gs.h > SURF) {
+        ctx.fillStyle = "rgba(38,104,160,0.55)";
+        ctx.fillRect(gxDraw - 1, sy(SURF), gs.w + 2, gyTop + gs.h - SURF);
+        ctx.fillStyle = "rgba(200,235,255,0.7)";
+        for (let x = -1; x < gs.w + 1; x += 2) ctx.fillRect(gxDraw + x + (Math.floor(t * 3) % 2), sy(SURF), 1, 1);
+      }
 
       for (let i = bubbles.length - 1; i >= 0; i--) {
         const b = bubbles[i];

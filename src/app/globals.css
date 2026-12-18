@@ -239,6 +239,42 @@ input {
   gap: 12px 6px;
 }
 
+/* One in a Nidion text: festive gold with a glint sweeping across */
+.gold-text {
+  background: linear-gradient(
+    100deg,
+    #c48a1f 0%,
+    #ffd45a 28%,
+    #fff7d0 42%,
+    #ffd45a 56%,
+    #e0a43a 78%,
+    #c48a1f 100%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 0 3px rgba(255, 205, 80, 0.45));
+  animation: gold-shine 2.6s linear infinite;
+}
+
+@keyframes gold-shine {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gold-text {
+    animation: none;
+  }
+}
+
 .legend-compact {
   gap: 10px 4px;
 }

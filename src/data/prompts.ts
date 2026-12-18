@@ -663,8 +663,8 @@ export const PROMPTS: Prompt[] = [
     // A bare sequence name ("EA", "DTC", "gen chem", "orgo", "calc"...) matches the
     // lowest-numbered course in it, since each question takes one answer per dive.
     id: "classes",
-    question: "Name a class Nidhi has gotten credit for",
-    hint: "Northwestern or AP",
+    question: "Name a class Nidhi has earned college credit for",
+    hint: "Northwestern classes or AP exams",
     answers: [
       ...courses("common", [
         ["EA 1", "GEN_ENG 205-1", ["EA", "EA1", "engineering analysis", "engineering analysis 1", "eng analysis 1", "gen eng 205-1", "205-1"]],

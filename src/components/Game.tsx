@@ -410,7 +410,7 @@ export default function Game() {
             {last.answer ? (
               <>
                 <RevealSprite sprite={TIER_LOOK[last.answer.tier].sprite} color={lastColor} />
-                <p className={`reveal-tier ${goldIf(last.answer.tier)}`} style={{ color: lastColor }}>
+                <p className="reveal-tier" style={{ color: last.answer.tier === "nidion" ? "#fff" : lastColor }}>
                   {TIERS[last.answer.tier].label}
                 </p>
                 <p className="reveal-answer">“{last.answer.text}”</p>
@@ -419,7 +419,7 @@ export default function Game() {
                     +{last.points}m
                   </span>
                   <span className="dot">·</span>
-                  <span>you found {TIER_LOOK[last.answer.tier].creature}</span>
+                  <span>{TIER_LOOK[last.answer.tier].found}</span>
                 </p>
                 <p className="reveal-line">{noteFor(last.answer) ?? TIER_LOOK[last.answer.tier].line}</p>
                 {cakeCount > 1 && <p className="reveal-cake">{cakeAgain(cakeCount)}</p>}

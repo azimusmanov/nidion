@@ -4,17 +4,18 @@ import { BLUEBERRY, BRAIN, CAKE, CRY, SQUISHY, DOG, HEART, type Sprite } from ".
 export interface TierLook {
   color: string;
   sprite: Sprite;
-  creature: string;
+  /** Text after "+Nm ·" on the result screen. */
+  found: string;
   line: string;
 }
 
 export const TIER_LOOK: Record<Tier, TierLook> = {
-  common: { color: "#bdb8e0", sprite: SQUISHY, creature: "a squishy", line: "Everyone knew that one." },
-  uncommon: { color: "#e0a46a", sprite: DOG, creature: "Mando", line: "Okay, you actually know her." },
-  clever: { color: "#ffa3c8", sprite: BRAIN, creature: "a big brain", line: "Too clever." },
-  rare: { color: "#ff5a64", sprite: HEART, creature: "a heart", line: "Deep lore. Respect." },
-  legendary: { color: "#a58bff", sprite: BLUEBERRY, creature: "a blue nut", line: "Who told you that?!" },
-  nidion: { color: "#ff7ad9", sprite: CAKE, creature: "the birthday cake", line: "One in a Nidion." },
+  common: { color: "#bdb8e0", sprite: SQUISHY, found: "you found a squishy", line: "Everyone knew that one." },
+  uncommon: { color: "#e0a46a", sprite: DOG, found: "you found Mando", line: "Okay, you actually know her." },
+  clever: { color: "#ffa3c8", sprite: BRAIN, found: "Nice", line: "Too clever." },
+  rare: { color: "#ff5a64", sprite: HEART, found: "you found a heart", line: "Deep lore. Respect." },
+  legendary: { color: "#a58bff", sprite: BLUEBERRY, found: "You found a blueberry nut", line: "Who told you that?!" },
+  nidion: { color: "#ff7ad9", sprite: CAKE, found: "you found the birthday cake", line: "One in a Nidion." },
 };
 
 /** Extra line when someone finds the birthday cake more than once in a run. */

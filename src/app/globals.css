@@ -1188,9 +1188,12 @@ input {
   justify-content: center;
 }
 
-.browser-sprite svg {
+.browser-sprite svg,
+.browser-sprite img {
+  display: block;
   max-width: 22px;
   height: auto;
+  image-rendering: pixelated;
 }
 
 .browser-text {

@@ -1,11 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GAME, MISS_EMOJI, PROMPTS, TIERS, shareText, type Answer, type Tier } from "@/data/prompts";
 import { matchAnswer, normalize } from "@/lib/match";
 import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
-import PixelSprite from "./PixelSprite";
+import PixelSprite, { spriteUrl } from "./PixelSprite";
 import {
   STANDINGS_ARE_SAMPLE,
   getStandings,
@@ -799,21 +799,57 @@ function devResults(): RoundResult[] {
 }
 
 const BROWSE_ORDER: Tier[] = ["nidion", "legendary", "rare", "uncommon", "common"];
+const BROWSE_PAGE = 100;
 
 /** Every answer for one question, filterable by tier and searchable. */
 function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | null }) {
   const [tier, setTier] = useState<Tier | "all">("all");
   const [q, setQ] = useState("");
-  const sorted = [...answers].sort(
-    (a, b) => BROWSE_ORDER.indexOf(a.tier) - BROWSE_ORDER.indexOf(b.tier) || a.text.localeCompare(b.text),
+  // Long lists (Spotify has ~2,500 answers) render in pages; more load as you scroll.
+  const [limit, setLimit] = useState(BROWSE_PAGE);
+  const listRef = useRef<HTMLUListElement>(null);
+  const moreRef = useRef<HTMLLIElement>(null);
+  const sorted = useMemo(
+    () =>
+      answers
+        .map((a) => ({ a, hay: [a.text, ...(a.aliases ?? [])].join("\n").toLowerCase() }))
+        .sort(
+          (x, y) =>
+            BROWSE_ORDER.indexOf(x.a.tier) - BROWSE_ORDER.indexOf(y.a.tier) || x.a.text.localeCompare(y.a.text),
+        ),
+    [answers],
   );
+  const counts = useMemo(() => {
+    const c: Partial<Record<Tier, number>> = {};
+    for (const a of answers) c[a.tier] = (c[a.tier] ?? 0) + 1;
+    return c;
+  }, [answers]);
   const needle = q.trim().toLowerCase();
-  const shown = sorted.filter(
-    (a) =>
-      (tier === "all" || a.tier === tier) &&
-      (!needle || [a.text, ...(a.aliases ?? [])].some((t) => t.toLowerCase().includes(needle))),
+  const shown = useMemo(
+    () =>
+      sorted.filter(({ a, hay }) => (tier === "all" || a.tier === tier) && (!needle || hay.includes(needle))).map((s) => s.a),
+    [sorted, tier, needle],
   );
-  const chips: (Tier | "all")[] = ["all", ...BROWSE_ORDER.filter((t) => answers.some((a) => a.tier === t))];
+  const visible = shown.slice(0, limit);
+
+  // new filter/search → back to the first page, scrolled to the top
+  useEffect(() => {
+    setLimit(BROWSE_PAGE);
+    listRef.current?.scrollTo({ top: 0 });
+  }, [tier, needle]);
+
+  useEffect(() => {
+    const el = moreRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      ([e]) => e.isIntersecting && setLimit((n) => n + BROWSE_PAGE),
+      { root: listRef.current, rootMargin: "200px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [visible.length, shown.length]);
+
+  const chips: (Tier | "all")[] = ["all", ...BROWSE_ORDER.filter((t) => counts[t])];
   return (
     <div className="browser">
       <div className="chips">
@@ -824,16 +860,16 @@ function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | nu
             style={c === "all" ? undefined : { ["--tier" as string]: TIER_LOOK[c].color }}
             onClick={() => setTier(c)}
           >
-            {c === "all" ? "All" : TIERS[c].label} <span>{c === "all" ? answers.length : answers.filter((a) => a.tier === c).length}</span>
+            {c === "all" ? "All" : TIERS[c].label} <span>{c === "all" ? answers.length : counts[c]}</span>
           </button>
         ))}
       </div>
       <input className="browser-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search all answers…" />
-      <ul className="browser-list">
-        {shown.map((a) => (
+      <ul className="browser-list" ref={listRef}>
+        {visible.map((a) => (
           <li key={a.text} className={a === mine ? "mine" : ""} style={{ ["--tier" as string]: TIER_LOOK[a.tier].color }}>
             <span className="browser-sprite">
-              <PixelSprite sprite={TIER_LOOK[a.tier].sprite} scale={1} />
+              <img src={spriteUrl(TIER_LOOK[a.tier].sprite)} alt="" width={spriteSize(TIER_LOOK[a.tier].sprite).w} />
             </span>
             <span className="browser-text">
               {a.text}
@@ -843,6 +879,11 @@ function AnswerBrowser({ answers, mine }: { answers: Answer[]; mine: Answer | nu
             <span className="browser-pts">+{TIERS[a.tier].points}</span>
           </li>
         ))}
+        {visible.length < shown.length && (
+          <li ref={moreRef} className="browser-empty">
+            loading more…
+          </li>
+        )}
         {!shown.length && <li className="browser-empty">nothing matches</li>}
       </ul>
       <p className="browser-count">

@@ -830,15 +830,41 @@ export const PROMPTS: Prompt[] = [
   },
   {
     id: "nicknames",
-    question: "Name one of Nidhi's nicknames",
+    question: "Name a nickname or term derived from \"Nidhi\"",
     answers: [
-      { text: "Nidhi", tier: "common" },
-      { text: "Baby", aliases: ["babe"], tier: "common" },
-      { text: "Nidiot", tier: "uncommon" },
-      { text: "Nidda", tier: "uncommon" },
-      { text: "Niddler", tier: "rare" },
-      { text: "Ni dih", aliases: ["nidih"], tier: "rare" },
-      { text: "Nidtard", tier: "legendary" },
+      // Plankton
+      ...tier("common", [
+        "Nidion",
+        { text: "Nidtard", aliases: ["nidtards"] },
+        { text: "Niddler", aliases: ["niddlers", "nidhler", "nidhlers"] },
+      ]),
+      // Schooler
+      ...tier("uncommon", [
+        { text: "Nidhi", aliases: ["nidhiii", "nidhii"] },
+        { text: "Ni dih", aliases: ["nidih", "ni dihh", "nidihh"] },
+        { text: "Nidiot", aliases: ["nidhiot"] },
+        { text: "Niddle", aliases: ["niddled"] },
+        { text: "Nidhi Gritty", aliases: ["nidhi griddy"] },
+        { text: "Niddy", aliases: ["nidy"] },
+      ]),
+      // Too clever
+      { text: "Nidhi Blue", tier: "clever", note: "nice" },
+      // Rare
+      ...tier("rare", [
+        { text: "Nidthi", aliases: ["nidthis"] },
+        { text: "Nidhism", aliases: ["nidilism"] },
+        "Nodhi",
+        "Nidslop",
+        "Nidda",
+        { text: "P Nidhi", aliases: ["pnidhi"] },
+      ]),
+      // Deep cut
+      ...tier("legendary", [
+        "Nids", "Nidysseus", "Nidmerican", "Nidmendment", "Nidaura", "Nidhimaxxing", "Nidhions",
+        { text: "The Nidhi effect", aliases: ["nidhi effect"] },
+      ]),
+      // One in a Nidion
+      { text: "Midhi", aliases: ["male nidhi", "male nidhis"], tier: "nidion", note: "I'm jealous" },
     ],
   },
   {

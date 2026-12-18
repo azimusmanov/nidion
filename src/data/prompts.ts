@@ -165,6 +165,7 @@ export const PROMPTS: Prompt[] = [
       ]),
       // Ball (6-74 times): 290 artists
       ...tier("uncommon", [
+        "Juice WRLD", // moved up from Deep Cut by hand
         /* 73 */ "John Powell",
         /* 69 */ "Kali Uchis",
         /* 64 */ "Mac DeMarco",
@@ -458,7 +459,7 @@ export const PROMPTS: Prompt[] = [
         "Joey Bada$$", "Johann Sebastian Bach", "John Cale", "John Coltrane", "John Martin", "John Mayer",
         "John Parricelli", "John Ryan", "John Travolta", "Jon Batiste", "Jon Bellion", "Jonas Blue",
         "Jonathan Groff", "Jordan Ward", "Jordan Whitlock", "JORDAZ", "Joriah Kwamé", "Josh Manuel",
-        "Joy Division", "Joyce Jonathan", "Juan Tizol", "Juice WRLD", "Jungle", "Juniore", "Justend",
+        "Joy Division", "Joyce Jonathan", "Juan Tizol", "Jungle", "Juniore", "Justend",
         "Justice", "Justus Frantz", "Jónsi", "K Shiday", "Kaeshani", "Kal Banx", "Kalmi", "kamen!", "Kamo2700",
         "Kassia", "Kate Bush", "Kathryn Stott", "Kayla Nicole", "KAYTRAMINÉ", "Keala Settle", "Kehlani",
         "Kelly Clarkson", "Kelsey Feral", "Kenny G", "Kenshi Yonezu", "Kero Kero Bonito", "Kerri Chandler",

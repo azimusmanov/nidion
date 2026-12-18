@@ -5,7 +5,8 @@
 // Kellogg Global Hub on the Lakefill, the lagoon, then
 // a long dive down to the lakebed. The camera follows the goose as depth increases.
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { BLUEBERRY, CAKE, SQUISHY, DOG, GOOSE, HEART, SMALL_FISH, spriteSize, type Sprite } from "@/lib/sprites";
 
 export type ScenePhase = "intro" | "playing" | "reveal" | "done";
@@ -263,6 +264,9 @@ export default function Scene(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
   const sunBtnRef = useRef<HTMLButtonElement>(null);
+  // The sun button lives inside the UI layer (.stage) so panels paint over its glow ring.
+  const [uiLayer, setUiLayer] = useState<Element | null>(null);
+  useEffect(() => setUiLayer(document.querySelector(".stage")), []);
   const propsRef = useRef(props);
   propsRef.current = props;
 
@@ -290,6 +294,7 @@ export default function Scene(props: Props) {
     let sunR = 12;
     let sunBtnStyle = "";
     let coverTimer = 0;
+    let lastSunBtn: HTMLButtonElement | null = null;
     let lamps: number[] = [];
     let clouds: Cloud[] = [];
     let snow: { x: number; y: number; s: number; ph: number }[] = [];
@@ -806,6 +811,12 @@ export default function Scene(props: Props) {
       // keep the sun's hit area on the sun; switch it off while panels cover it
       const btn = sunBtnRef.current;
       if (btn && p.sunActive) {
+        // a freshly mounted button (dev jump, closing the note, reload) needs its position set again
+        if (btn !== lastSunBtn) {
+          lastSunBtn = btn;
+          sunBtnStyle = "";
+          coverTimer = 0;
+        }
         const R = (sunR + 4) * PX;
         const bxS = Math.round(sunPos.x * PX - R);
         const byS = Math.round((sunPos.y - cy) * PX - R);
@@ -848,15 +859,18 @@ export default function Scene(props: Props) {
         </div>
         <div className="crt" />
       </div>
-      {props.sunActive && (
-        <button
-          ref={sunBtnRef}
-          className="sun-key"
-          data-covered="1"
-          onClick={props.onSun}
-          aria-label="The sun. Something is hidden here."
-        />
-      )}
+      {props.sunActive &&
+        uiLayer &&
+        createPortal(
+          <button
+            ref={sunBtnRef}
+            className="sun-key"
+            data-covered="1"
+            onClick={props.onSun}
+            aria-label="The sun. Something is hidden here."
+          />,
+          uiLayer,
+        )}
     </>
   );
 }

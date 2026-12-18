@@ -41,6 +41,36 @@ export function saveProgress(p: Progress) {
   }
 }
 
+// ─── the dive in progress, so a reload picks up where you left off ───
+
+const RUN_KEY = "nidion.run.v1";
+
+export interface SavedRun {
+  phase: "playing" | "reveal" | "done";
+  index: number;
+  rounds: SavedRound[];
+  /** When the current question's air runs out (ms timestamp), so reloading doesn't reset the timer. */
+  deadline: number | null;
+}
+
+export function loadRun(): SavedRun | null {
+  try {
+    const raw = localStorage.getItem(RUN_KEY);
+    return raw ? (JSON.parse(raw) as SavedRun) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveRun(run: SavedRun | null) {
+  try {
+    if (run) localStorage.setItem(RUN_KEY, JSON.stringify(run));
+    else localStorage.removeItem(RUN_KEY);
+  } catch {
+    /* private mode etc. */
+  }
+}
+
 /**
  * Dev button shows when GAME.devMode is on, in `next dev`, or once you've opened the site with
  * ?dev=1 (so you can still use it on the live site after turning devMode off).

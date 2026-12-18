@@ -1009,6 +1009,13 @@ input {
   text-overflow: ellipsis;
 }
 
+/* opened row: show the whole question instead of cutting it off */
+.row-btn[aria-expanded="true"] .row-q {
+  white-space: normal;
+  overflow: visible;
+  line-height: 1.4;
+}
+
 .row-a {
   font-size: 21px;
   line-height: 1;
@@ -1038,13 +1045,48 @@ input {
   align-items: center;
   gap: 6px;
   padding: 6px 8px;
-  opacity: 0.55;
 }
 
+/* same brightness as the leaderboard rows */
+.ranks-text {
+  color: #f4efff;
+}
+
+/* the rank you got: lit up in its tier color, with a "you" tag */
 .ranks li.on {
+  position: relative;
   opacity: 1;
-  background: var(--panel-2);
-  box-shadow: inset 3px 0 0 var(--tier);
+  background: color-mix(in srgb, var(--tier) 22%, var(--panel-2));
+  box-shadow:
+    inset 0 0 0 2px var(--tier),
+    0 0 16px color-mix(in srgb, var(--tier) 55%, transparent);
+  animation: rank-glow 1.6s ease-in-out infinite;
+}
+
+.ranks li.on .ranks-text {
+  color: #fff;
+}
+
+.ranks li.on::after {
+  content: "you";
+  position: absolute;
+  top: -7px;
+  right: 8px;
+  padding: 1px 5px;
+  background: var(--tier);
+  color: #0b1736;
+  font-family: var(--font-ui);
+  font-size: 8px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+@keyframes rank-glow {
+  50% {
+    box-shadow:
+      inset 0 0 0 2px var(--tier),
+      0 0 26px color-mix(in srgb, var(--tier) 80%, transparent);
+  }
 }
 
 .ranks-emoji {
@@ -1556,12 +1598,34 @@ input {
   position: relative;
 }
 
-/* the sun is the key (Scene.tsx positions this over it once a dive is done) */
+/* UI boxes sit above the sun key, so its glow ring goes *under* a panel that overlaps the sun.
+   .done's fade-in animation makes it its own layer, so it has to be lifted as a whole; its empty
+   gaps let clicks through to the sun, only the boxes inside catch them. */
+.done {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.done > * {
+  pointer-events: auto;
+}
+
+.panel,
+.done-head,
+.done-actions,
+.title-block,
+.reveal {
+  position: relative;
+  z-index: 1;
+}
+
+/* the sun is the key (Scene.tsx portals this into .stage and positions it over the sun) */
 .sun-key {
   position: fixed;
   left: 0;
   top: 0;
-  z-index: 3;
+  z-index: 0;
   padding: 0;
   border: 0;
   border-radius: 50%;

@@ -7,7 +7,6 @@ import { MISS_LOOK, RANKS, TIER_LOOK, cakeAgain, rankIndex } from "@/lib/theme";
 import { spriteSize, type Sprite } from "@/lib/sprites";
 import PixelSprite, { spriteUrl } from "./PixelSprite";
 import {
-  STANDINGS_ARE_SAMPLE,
   getStandings,
   loadName,
   placePlayer,
@@ -21,7 +20,9 @@ import {
   FRESH,
   devEnabled,
   loadProgress,
+  loadRun,
   saveProgress,
+  saveRun,
   type Progress,
   type SavedRound,
 } from "@/lib/progress";
@@ -42,12 +43,16 @@ const TOTAL_MS = GAME.secondsPerPrompt * 1000;
 /** Ranks are out of a perfect run: a One in a Nidion on every question (7 × 100 = 700m). */
 const MAX_DEPTH = PROMPTS.length * TIERS.nidion.points;
 const fmt = (n: number) => n.toLocaleString("en-US");
+/** Seconds the end screen waits for the goose to swim back up before fading in. */
+const surfaceDelay = (depth: number) => 0.7 + Math.min(2.6, depth / 220);
 const SUN_KEY = "nidion.sun";
 
 export default function Game() {
   const [phase, setPhase] = useState<Phase>("intro");
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<RoundResult[]>([]);
+  const resultsRef = useRef(results);
+  resultsRef.current = results;
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState<string | null>(null);
   /** A typo that's close to a real answer: shown for confirmation instead of auto-submitting. */
@@ -63,6 +68,12 @@ export default function Game() {
   /** The sun becomes the secret-note key once a dive has been finished on this device. */
   const [sunUnlocked, setSunUnlocked] = useState(false);
   const [secretOpen, setSecretOpen] = useState(false);
+  /** True once the goose is back up and the end screen has faded in: only then is the sun a key. */
+  const [surfaced, setSurfaced] = useState(false);
+  /** Current question's deadline; kept across reloads so refreshing doesn't refill your air. */
+  const deadlineRef = useRef<{ index: number; at: number } | null>(null);
+  /** Don't save the run until the saved one has been read back on load. */
+  const [hydrated, setHydrated] = useState(false);
   useKeyboardInset();
 
   function unlockSun() {
@@ -90,15 +101,38 @@ export default function Game() {
     } catch {
       /* private mode etc. */
     }
-    if (p.revealed && p.last) {
+    // Reloaded mid-dive (or on the end screen)? Pick up exactly where they were.
+    const run = loadRun();
+    if (run && run.index < PROMPTS.length) {
+      const rounds = restore(run.rounds);
+      if (run.phase === "playing" && run.deadline && run.deadline <= Date.now()) {
+        // air ran out while the page was closed: that question is a timeout
+        setResults([...rounds, { input: "", answer: null, points: 0, misses: 0 }]);
+        setPhase("reveal");
+      } else {
+        setResults(rounds);
+        if (run.phase === "playing" && run.deadline) deadlineRef.current = { index: run.index, at: run.deadline };
+        setPhase(run.phase);
+      }
+      setIndex(run.index);
+    } else if (p.revealed && p.last) {
       setResults(restore(p.last));
       setIndex(PROMPTS.length - 1);
       setPhase("done");
     }
+    setHydrated(true);
   }, []);
 
   const depth = results.reduce((sum, r) => sum + r.points, 0);
   const shownDepth = useTweened(depth);
+
+  // The sun only wakes up after surfacing: wait out the swim up + the results fade-in.
+  useEffect(() => {
+    setSurfaced(false);
+    if (phase !== "done") return;
+    const id = setTimeout(() => setSurfaced(true), (surfaceDelay(depth) + 0.9) * 1000);
+    return () => clearTimeout(id);
+  }, [phase, depth]);
   const prompt = PROMPTS[index];
   const last = results[results.length - 1];
   const found = results.filter((r) => r.answer).length;
@@ -151,8 +185,11 @@ export default function Game() {
     lastGuessRef.current = "";
     setFeedback(null);
     setSuggest(null);
-    const deadline = Date.now() + TOTAL_MS;
-    setMsLeft(TOTAL_MS);
+    const kept = deadlineRef.current?.index === index ? deadlineRef.current.at : null;
+    const deadline = kept ?? Date.now() + TOTAL_MS;
+    deadlineRef.current = { index, at: deadline };
+    saveRun({ phase: "playing", index, rounds: serialize(resultsRef.current), deadline });
+    setMsLeft(Math.max(0, deadline - Date.now()));
     inputRef.current?.focus();
     const id = setInterval(() => {
       const left = deadline - Date.now();
@@ -164,6 +201,12 @@ export default function Game() {
     }, 100);
     return () => clearInterval(id);
   }, [phase, index, finish]);
+
+  // Save the run whenever it moves on (answers, reveal, end screen); clear it on the start screen.
+  useEffect(() => {
+    if (!hydrated || phase === "playing") return; // the timer effect saves "playing" with its deadline
+    saveRun(phase === "intro" ? null : { phase, index, rounds: serialize(results), deadline: null });
+  }, [hydrated, phase, index, results]);
 
   // Dev only: jump straight to a screen with ?preview=playing|reveal|done (optionally &q=3).
   useEffect(() => {
@@ -189,6 +232,7 @@ export default function Game() {
     if (progress.revealed || !playerName) return;
     saveName(playerName);
     setProgress({ ...progress, started: progress.started + 1 });
+    deadlineRef.current = null;
     setResults([]);
     setIndex(0);
     setInput("");
@@ -219,7 +263,7 @@ export default function Game() {
         depth={depth}
         maxDepth={MAX_DEPTH}
         pulse={pulse}
-        sunActive={sunUnlocked && !secretOpen && (phase === "intro" || phase === "done")}
+        sunActive={sunUnlocked && surfaced && !secretOpen}
         onSun={() => setSecretOpen(true)}
       />
       {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
@@ -454,6 +498,7 @@ export default function Game() {
               setSuggest(null);
               setSecretOpen(false);
               lockRef.current = true; // stops a running timer from finishing a round
+              deadlineRef.current = null;
               setPhase("intro");
             }}
           >
@@ -601,7 +646,7 @@ function Results({
 
   return (
     // wait for the goose to swim back up to the surface before showing the results
-    <section className="done" style={{ ["--delay" as string]: `${(0.7 + Math.min(2.6, depth / 220)).toFixed(2)}s` }}>
+    <section className="done" style={{ ["--delay" as string]: `${surfaceDelay(depth).toFixed(2)}s` }}>
       <div className="done-head">
         <p className="label accent">Dive complete</p>
         <p className="total">
@@ -678,7 +723,7 @@ function Results({
 
       <div className="panel done-panel done-standings">
         <p className="done-title">
-          Current standings <span>{STANDINGS_ARE_SAMPLE ? "sample data" : "best dives"}</span>
+          Leaderboard
         </p>
         <ol className="standings">
           {standings.map((r, i) => (
@@ -765,11 +810,12 @@ function serialize(results: RoundResult[]): SavedRound[] {
   return results.map((r, i) => ({ id: PROMPTS[i].id, input: r.input, answer: r.answer?.text ?? null, misses: r.misses }));
 }
 
+/** Saved rounds back into results, in question order (works for a half-finished dive too). */
 function restore(saved: SavedRound[]): RoundResult[] {
-  return PROMPTS.map((p) => {
-    const s = saved.find((x) => x.id === p.id);
-    const answer = s?.answer ? (p.answers.find((a) => a.text === s.answer) ?? null) : null;
-    return { input: s?.input ?? "", answer, points: answer ? TIERS[answer.tier].points : 0, misses: s?.misses ?? 0 };
+  return saved.slice(0, PROMPTS.length).map((s, i) => {
+    const p = PROMPTS[i];
+    const answer = s.answer ? (p.answers.find((a) => a.text === s.answer) ?? null) : null;
+    return { input: s.input ?? "", answer, points: answer ? TIERS[answer.tier].points : 0, misses: s.misses ?? 0 };
   });
 }
 

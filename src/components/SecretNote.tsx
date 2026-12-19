@@ -5,7 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { SECRET, checkPassword } from "@/lib/secret";
+import { SECRET, checkCode } from "@/lib/secret";
 import { CAKE, HEART, type Sprite } from "@/lib/sprites";
 import PixelSprite from "./PixelSprite";
 
@@ -95,41 +95,52 @@ const DECOR: [Sprite, number, number, number, number][] = [
   [SPARKLE, 28, 82, 2, 0.8],
 ];
 
+const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "enter"] as const;
+
 export function SecretOverlay({ onClose }: { onClose: () => void }) {
   const [unlocked, setUnlocked] = useState(false);
-  const [guess, setGuess] = useState("");
-  const [wrong, setWrong] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [entered, setEntered] = useState("");
+  const [wrong, setWrong] = useState(0); // bumps on each wrong try, restarting the shake
+  const len = SECRET.code.length;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    inputRef.current?.focus();
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
-  function submit() {
-    if (checkPassword(guess)) {
-      setUnlocked(true);
+  function press(k: (typeof KEYS)[number]) {
+    if (k === "del") return setEntered((e) => e.slice(0, -1));
+    if (k === "enter") {
+      if (checkCode(entered)) return setUnlocked(true);
+      setWrong((n) => n + 1);
+      setEntered(""); // wrong: shake and clear
       return;
     }
-    setWrong((n) => n + 1);
-    inputRef.current?.select();
+    setEntered((e) => (e.length < len ? e + k : e));
   }
+
+  // Physical keyboard works too: digits, Backspace, Enter, Escape.
+  const pressRef = useRef(press);
+  pressRef.current = press;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") return onClose();
+      if (/^[0-9]$/.test(e.key)) pressRef.current(e.key as (typeof KEYS)[number]);
+      else if (e.key === "Backspace") pressRef.current("del");
+      else if (e.key === "Enter") pressRef.current("enter");
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   // portal to <body> so it sits above the HUD and isn't trapped by the end screen's transforms
   return createPortal(
     <div className="secret" role="dialog" aria-modal="true" aria-label={unlocked ? SECRET.title : "Secret message"}>
       <div className={`secret-bg${unlocked ? "" : " dim"}`} aria-hidden>
         {DECOR.map(([sprite, x, y, scale, delay], i) => (
-            <span
-              key={i}
-              className="secret-decor"
-              style={{ left: `${x}%`, top: `${y}%`, ["--delay" as string]: `${delay}s` }}
-            >
-              <PixelSprite sprite={sprite} scale={scale} />
-            </span>
-          ))}
+          <span
+            key={i}
+            className="secret-decor"
+            style={{ left: `${x}%`, top: `${y}%`, ["--delay" as string]: `${delay}s` }}
+          >
+            <PixelSprite sprite={sprite} scale={scale} />
+          </span>
+        ))}
       </div>
 
       <button className="secret-close" onClick={onClose} aria-label="Close">
@@ -137,39 +148,34 @@ export function SecretOverlay({ onClose }: { onClose: () => void }) {
       </button>
 
       {!unlocked ? (
-        <form
-          className="secret-lock"
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit();
-          }}
-        >
+        <div className="secret-lock">
           <span className="secret-lock-key">
             <PixelSprite sprite={KEY} scale={5} />
           </span>
           <p className="secret-prompt">{SECRET.lockPrompt}</p>
-          <input
-            ref={inputRef}
-            key={wrong}
-            className={`secret-input${wrong ? " shake" : ""}`}
-            type="password"
-            value={guess}
-            onChange={(e) => setGuess(e.target.value)}
-            placeholder="password"
-            autoComplete="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            enterKeyHint="go"
-            aria-label="Password"
-            autoFocus
-          />
+          <div key={wrong} className={`pin-dots${wrong ? " shake" : ""}`} aria-label={`${entered.length} of ${len} digits entered`}>
+            {Array.from({ length: len }, (_, i) => (
+              <span key={i} className={`pin-dot${i < entered.length ? " on" : ""}`} />
+            ))}
+          </div>
           <p className="secret-hint" aria-live="polite">
             {wrong ? "nope, try again" : SECRET.hint}
           </p>
-          <button className="btn btn-primary" type="submit" disabled={!guess.trim()}>
-            Unlock
-          </button>
-        </form>
+          <div className="keypad">
+            {KEYS.map((k) => (
+              <button
+                key={k}
+                type="button"
+                className={`key${k === "del" || k === "enter" ? " key-fn" : ""}${k === "enter" ? " key-enter" : ""}`}
+                onClick={() => press(k)}
+                disabled={k === "enter" && entered.length === 0}
+                aria-label={k === "del" ? "Delete" : k === "enter" ? "Enter" : k}
+              >
+                {k === "del" ? "⌫" : k === "enter" ? "↵" : k}
+              </button>
+            ))}
+          </div>
+        </div>
       ) : (
         <article className="secret-card">
           <span className="secret-card-cake">

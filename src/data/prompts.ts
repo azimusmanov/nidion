@@ -495,6 +495,7 @@ export const PROMPTS: Prompt[] = [
         /* 4, 15.0M */ "Yebba",
         /* 12, 2.2M */ "underscores",
         /* 45, 1.3M */ "Jane Remover",
+        /* moved up by Azim */ "Frost Children",
       ]),
       // Rare: 739 artists
       ...tier("rare", [
@@ -536,7 +537,7 @@ export const PROMPTS: Prompt[] = [
         "Etta James", "Eurythmics", "Evanescence", "Eve", "fakemink", "Far East Movement", "Farruko",
         "Father John Misty", "Faye Webster", "Feid", "felix jaehn", "Feng", "Fergie", "Fiona Apple", "FISHER",
         "Fitz and The Tantrums", "flipturn", "Flume", "Flyleaf", "Fontaines D.C.", "Fountains Of Wayne",
-        "Francis Cabrel", "Frankie Valli", "Franz Schubert", "Free Throw", "French Montana", "Frost Children",
+        "Francis Cabrel", "Frankie Valli", "Franz Schubert", "Free Throw", "French Montana",
         "Frou Frou", "Frédéric Chopin", "Fugees", "Fujii Kaze", "Galantis", "Gary Jules", "Gente De Zona",
         "George Harrison", "George Martin", "Gerard Butler", "Gerry Rafferty", "Gesaffelstein", "Ghost",
         "Gigi Perez", "Ginuwine", "Giuseppe Verdi", "Glass Animals", "Gloria Gaynor", "Gotye",
@@ -969,6 +970,7 @@ export const PROMPTS: Prompt[] = [
       { text: "Madeon", tier: "uncommon" },
       { text: "Carti (2025 Opium Tour)", aliases: ["carti", "playboi carti", "playboy carti", "opium", "opium tour", "antagonist tour", "destroy lonely", "dlonely", "ken carson", "ken", "carson"], tier: "uncommon" },
       { text: "Osamason (Aragon, Halloween 2026)", aliases: ["osamason", "osama son", "osama", "god of chaos", "god of chaos tour", "aragon", "osamason aragon"], tier: "uncommon" },
+      { text: "Frost Children", aliases: ["frost children", "frost kids", "frostchildren", "frost"], tier: "uncommon" },
       { text: "Snow Strippers", aliases: ["snow stripper", "snowstrippers"], tier: "clever", note: "Our first concert 😊" },
       { text: "North Coast 2026", aliases: ["ncmf 2026", "nc 2026", "northcoast 2026", "north coast 26"], tier: "rare" },
       { text: "Zedd", tier: "rare" },

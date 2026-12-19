@@ -360,8 +360,6 @@ export default function Scene(props: Props) {
       sunPos.y = Math.round(SURF - 4 - bh * 0.98);
       sunR = clamp(Math.round(bh * 0.34), 12, 30);
       // lets the end screen leave room for the sun on narrow screens
-      // where the water starts on screen (camera at the surface), for the floating heart key
-      document.documentElement.style.setProperty("--water-top", `${Math.round(SURF * PX)}px`);
       document.documentElement.style.setProperty("--sun-bottom", `${Math.round((sunPos.y + sunR * 1.4) * PX)}px`);
       glint = document.createElement("canvas");
       glint.width = bw;

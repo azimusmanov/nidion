@@ -16,7 +16,6 @@ import {
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
 import { SecretOverlay } from "./SecretNote";
-import HeartKey from "./HeartKey";
 import {
   FRESH,
   devEnabled,
@@ -266,9 +265,8 @@ export default function Game() {
         depth={depth}
         maxDepth={MAX_DEPTH}
         pulse={pulse}
-        // the sun is no longer the key; the floating heart below is
+        // the sun is no longer the key; the Rare heart in the end screen's tier legend is
       />
-      {phase === "done" && surfaced && !secretOpen && <HeartKey onOpen={() => setSecretOpen(true)} />}
       {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       {phase !== "intro" && (
@@ -458,6 +456,7 @@ export default function Game() {
             revealed={progress.revealed}
             onReplay={start}
             onReveal={() => setProgress({ ...progress, revealed: true })}
+            onSecret={() => setSecretOpen(true)}
           />
         )}
       </main>
@@ -587,6 +586,7 @@ function Results({
   revealed,
   onReplay,
   onReveal,
+  onSecret,
 }: {
   results: RoundResult[];
   name: string;
@@ -594,6 +594,8 @@ function Results({
   revealed: boolean;
   onReplay: () => void;
   onReveal: () => void;
+  /** The Rare heart in the tier legend opens the secret keypad + love letter. */
+  onSecret: () => void;
 }) {
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
   const [open, setOpen] = useState<number | null>(null);
@@ -802,7 +804,7 @@ function Results({
         <p className="done-title">
           Tiers <span>points per answer</span>
         </p>
-        <TierLegend compact />
+        <TierLegend compact onSecret={onSecret} />
       </div>
 
       <div className="done-actions">
@@ -859,14 +861,21 @@ function devResults(): RoundResult[] {
 }
 
 /** Every tier's picture, name and points (start screen + end screen). */
-function TierLegend({ compact = false }: { compact?: boolean }) {
+function TierLegend({ compact = false, onSecret }: { compact?: boolean; onSecret?: () => void }) {
   return (
     <ul className={`legend${compact ? " legend-compact" : ""}`}>
       {(Object.keys(TIERS) as Tier[]).map((tier) => (
         <li key={tier}>
-          <span className="legend-sprite">
-            <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
-          </span>
+          {tier === "rare" && onSecret ? (
+            // secret: the Rare heart opens the keypad + love letter
+            <button type="button" className="legend-sprite legend-secret" onClick={onSecret} aria-label="Rare">
+              <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
+            </button>
+          ) : (
+            <span className="legend-sprite">
+              <PixelSprite sprite={TIER_LOOK[tier].sprite} scale={2} />
+            </span>
+          )}
           <span className={`label ${goldIf(tier)}`} style={{ color: TIER_LOOK[tier].color }}>
             {TIERS[tier].label}
           </span>

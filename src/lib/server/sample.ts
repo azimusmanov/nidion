@@ -1,6 +1,7 @@
 // Made-up leaderboard entries so the board doesn't look empty while testing.
-// Seed:  npm run board -- seed      Clear: npm run board -- clear-sample
-// (or POST /api/admin/sample with the admin token; see README)
+// Live site:  npm run board -- seed --live   /   npm run board -- clear-sample --live
+// Local dev:   npm run board -- seed          /   npm run board -- clear-sample
+// (see README > Leaderboard)
 export const SAMPLE_PLAYERS: { name: string; depth: number }[] = [
   { name: "Harika", depth: 455 },
   { name: "Tomas", depth: 410 },

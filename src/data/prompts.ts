@@ -1128,7 +1128,6 @@ export const PROMPTS: Prompt[] = [
         { text: "idk", aliases: ["i dont know", "i don't know"] }, "actually", { text: "rn", aliases: ["right now"] },
         "lol", { text: "cuz", aliases: ["cause", "cus"] }, { text: "imma", aliases: ["ima"] }, "okok",
         { text: "y'all", aliases: ["u guys", "you guys"] }, "need to", "mexican mango",
-        { text: "im so fucking sorry", aliases: ["so sorry", "im so freaking sorry", "i'm so fucking sorry", "im so sorry"] },
       ]),
       // Ball
       ...tier("uncommon", [
@@ -1154,6 +1153,8 @@ export const PROMPTS: Prompt[] = [
         { text: "brawll", aliases: ["brawl"] }, "monkey", "fade", "survive", "horrible", "know shit",
         "ur gonna", "take it for me", "js write on my hand",
       ]),
+      // Too clever
+      { text: "im so fucking sorry", aliases: ["so sorry", "im so freaking sorry", "i'm so fucking sorry", "im so sorry", "im so fking sorry", "so fucking sorry"], tier: "clever", note: "Leila’s sister respect" },
       // One in a Nidion
       { text: "blue nut", aliases: ["blueberry nut", "blue nuts"], tier: "nidion", note: "“It’s js for finals week bro”" },
     ],

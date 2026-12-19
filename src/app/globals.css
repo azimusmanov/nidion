@@ -1741,9 +1741,9 @@ input {
     grid-template-rows: auto auto auto 1fr;
     grid-template-areas:
       "ranks head standings"
+      "ranks gate standings"
       "ranks log standings"
-      "ranks actions standings"
-      "ranks gate standings";
+      "ranks actions standings";
     column-gap: 32px;
     row-gap: 16px;
     align-items: start;
@@ -2051,4 +2051,22 @@ input {
   margin: 0;
   font-size: 18px;
   color: var(--muted);
+}
+
+/* See answers sits right under the score; tapping a locked question flashes it */
+.gate-text em {
+  font-style: normal;
+  color: var(--gold);
+}
+.gate.nudge {
+  animation: gate-nudge 1.2s ease-out;
+}
+@keyframes gate-nudge {
+  0%, 100% { transform: none; }
+  15% { transform: scale(1.04); }
+  30% { transform: scale(0.98); }
+  45% { transform: scale(1.02); }
+}
+.row-locked {
+  cursor: pointer;
 }

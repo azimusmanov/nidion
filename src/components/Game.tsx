@@ -596,6 +596,14 @@ function Results({
 }) {
   const [flash, setFlash] = useState<"" | "copied" | "failed">("");
   const [open, setOpen] = useState<number | null>(null);
+  const gateRef = useRef<HTMLDivElement>(null);
+  const [nudge, setNudge] = useState(false);
+  function pointToGate() {
+    gateRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setNudge(false);
+    requestAnimationFrame(() => setNudge(true));
+    setTimeout(() => setNudge(false), 1400);
+  }
   const myRank = rankIndex(depth);
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
@@ -654,9 +662,29 @@ function Results({
         </p>
       </div>
 
+      <div ref={gateRef} className={`panel done-panel gate${nudge ? " nudge" : ""}`}>
+        {revealed ? (
+          <p className="gate-text">Answers unlocked: tap any question in the dive log below ▼</p>
+        ) : (
+          <>
+            <p className="gate-text">
+              <em>See answers</em> shows every possible answer (ends your dives).
+            </p>
+            <div className="gate-actions">
+              <button className="btn btn-primary" onClick={onReplay}>
+                Dive again ▼
+              </button>
+              <button className="btn btn-go" onClick={onReveal}>
+                See answers 🔓
+              </button>
+            </div>
+          </>
+        )}
+      </div>
+
       <div className="panel done-panel done-log">
         <p className="done-title">
-          Dive log <span>{revealed ? "tap a question for every answer" : "deeper = rarer"}</span>
+          Dive log <span>{revealed ? "tap a question for every answer" : "tap a question to unlock answers"}</span>
         </p>
         <div className="divelog">
           {[0, 0.25, 0.5, 0.75, 1].map((f) => (
@@ -707,7 +735,10 @@ function Results({
                     {row}
                   </button>
                 ) : (
-                  <div className="row">{row}</div>
+                  // locked: tapping a question points them at the See answers button
+                  <button className="row row-btn row-locked" onClick={pointToGate}>
+                    {row}
+                  </button>
                 )}
                 {isOpen && <AnswerBrowser answers={p.answers} mine={r?.answer ?? null} />}
               </li>
@@ -782,25 +813,6 @@ function Results({
         </button>
       </div>
 
-      <div className="panel done-panel gate">
-        {revealed ? (
-          <p className="gate-text">Tap any question in the dive log to see every possible answer.</p>
-        ) : (
-          <>
-            <p className="gate-text">
-              Dive again to beat your depth, or see every possible answer (no more dives after that).
-            </p>
-            <div className="gate-actions">
-              <button className="btn btn-primary" onClick={onReplay}>
-                Dive again ▼
-              </button>
-              <button className="btn btn-outline" onClick={onReveal}>
-                See answers
-              </button>
-            </div>
-          </>
-        )}
-      </div>
     </section>
   );
 }

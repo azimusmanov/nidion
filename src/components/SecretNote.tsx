@@ -181,8 +181,19 @@ export function SecretOverlay({ onClose }: { onClose: () => void }) {
           <span className="secret-card-cake">
             <PixelSprite sprite={CAKE} scale={4} />
           </span>
+          <p className="secret-text secret-greeting">{SECRET.greeting}</p>
           <h2 className="secret-title">{SECRET.title}</h2>
           {SECRET.paragraphs.map((p, i) => (
+            <p key={i} className="secret-text">
+              {p}
+            </p>
+          ))}
+          <ul className="secret-loves">
+            {SECRET.loves.map((l, i) => (
+              <li key={i}>{l}</li>
+            ))}
+          </ul>
+          {SECRET.closing.map((p, i) => (
             <p key={i} className="secret-text">
               {p}
             </p>

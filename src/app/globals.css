@@ -2085,3 +2085,28 @@ input {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* the love letter: long, so the overlay scrolls from the top */
+.secret:has(.secret-card) {
+  align-items: flex-start;
+  padding-top: calc(env(safe-area-inset-top) + 64px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 40px);
+  -webkit-overflow-scrolling: touch;
+}
+.secret-greeting {
+  font-size: 24px;
+}
+.secret-loves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.secret-loves li {
+  font-size: 20px;
+  line-height: 1.15;
+  padding-left: 12px;
+  border-left: 3px solid #ffb3cf;
+}

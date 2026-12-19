@@ -16,6 +16,7 @@ import {
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
 import { SecretOverlay } from "./SecretNote";
+import HeartKey from "./HeartKey";
 import {
   FRESH,
   devEnabled,
@@ -265,9 +266,9 @@ export default function Game() {
         depth={depth}
         maxDepth={MAX_DEPTH}
         pulse={pulse}
-        sunActive={sunUnlocked && surfaced && !secretOpen}
-        onSun={() => setSecretOpen(true)}
+        // the sun is no longer the key; the floating heart below is
       />
+      {phase === "done" && surfaced && !secretOpen && <HeartKey onOpen={() => setSecretOpen(true)} />}
       {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       {phase !== "intro" && (

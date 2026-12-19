@@ -2070,3 +2070,41 @@ input {
 .row-locked {
   cursor: pointer;
 }
+
+/* ─── the floating heart: the secret note's key (HeartKey.tsx) ─── */
+.heart-key {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000; /* above every layer: scene, end screen, HUD, dev buttons (the note itself replaces it) */
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  font-size: 38px;
+  line-height: 56px;
+  text-align: center;
+  filter: drop-shadow(0 0 6px rgba(255, 80, 110, 0.85)) drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+  animation: heart-beat 1.6s ease-in-out infinite;
+}
+.heart-key span {
+  display: inline-block;
+}
+.heart-key:hover,
+.heart-key:focus-visible {
+  outline: none;
+  filter: drop-shadow(0 0 12px rgba(255, 120, 150, 1)) drop-shadow(0 0 3px #fff);
+}
+@keyframes heart-beat {
+  0%, 100% { font-size: 38px; }
+  15% { font-size: 44px; }
+  30% { font-size: 38px; }
+  45% { font-size: 42px; }
+}

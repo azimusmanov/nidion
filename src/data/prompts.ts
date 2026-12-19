@@ -1085,10 +1085,10 @@ export const PROMPTS: Prompt[] = [
         "Nidion",
         { text: "Nidtard", aliases: ["nidtards"] },
         { text: "Niddler", aliases: ["niddlers", "nidhler", "nidhlers"] },
+        { text: "Nidhi", aliases: ["nidhiii", "nidhii"] },
       ]),
       // Schooler
       ...tier("uncommon", [
-        { text: "Nidhi", aliases: ["nidhiii", "nidhii"] },
         { text: "Ni dih", aliases: ["nidih", "ni dihh", "nidihh"] },
         { text: "Nidiot", aliases: ["nidhiot"] },
         { text: "Niddle", aliases: ["niddled"] },

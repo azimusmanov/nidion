@@ -1132,7 +1132,7 @@ export const PROMPTS: Prompt[] = [
       ]),
       // Ball
       ...tier("uncommon", [
-        "bruh", { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
+        "bruh", { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
         { text: "lowk", aliases: ["lowkey"] }, "alr", { text: "ig", aliases: ["i guess"] }, "huh",
         { text: "thx", aliases: ["thanks"] }, "ew", "evil", "ts", "holy", "crazy", "ahh", "chill", "sum",
         { text: "shii", aliases: ["shi"] }, { text: "nahh", aliases: ["nahhh"] }, "should I",

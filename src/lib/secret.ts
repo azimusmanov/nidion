@@ -92,7 +92,7 @@ export const SECRET = {
   /** Paragraphs after the list. */
   closing: [
     "And I love gooning with you 😛",
-    "I love love loveeee you, it's us forever. No matter what we go through, I’m sure we can figure it out. I’m your biggest fan, I’ll always support you, and comfort you and help you with whatever you need."
+    "I love love loveeee you, it's us forever. No matter what we go through, I’m sure we can figure it out. I’m your biggest fan, I’ll always support you, and comfort you and help you with whatever you need. May your 20s be filled with love, joy, and hella med school and clinical experience and traveling and everything else thats good and pure yayayayay."
   ],
   signoff: "- Azim",
 };

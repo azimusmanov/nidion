@@ -12,7 +12,7 @@ import {
   placePlayer,
   saveName,
   submitScore,
-  type Standing,
+  type Board,
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
 import { SecretOverlay } from "./SecretNote";
@@ -600,7 +600,7 @@ function Results({
   const grid = results.map((r) => (r.answer ? TIERS[r.answer.tier].emoji : MISS_EMOJI)).join("");
   const text = shareText(depth, grid);
   const logMax = TIERS.nidion.points;
-  const [board, setBoard] = useState<Standing[] | null>(null);
+  const [board, setBoard] = useState<Board | null>(null);
   useEffect(() => {
     let live = true;
     getStandings().then((b) => live && setBoard(b));
@@ -608,7 +608,10 @@ function Results({
       live = false;
     };
   }, []);
-  const standings = board ? placePlayer(board, { name: name || "You", depth }) : [];
+  // top 10, plus your own row if you're further down
+  const standings = board
+    ? placePlayer(board.entries, { name: name || "You", depth }).filter((r, i) => i < 10 || r.you)
+    : [];
 
   function note(v: "copied" | "failed") {
     setFlash(v);
@@ -715,8 +718,9 @@ function Results({
 
       <div className="panel done-panel done-standings">
         <p className="done-title">
-          Leaderboard
+          Leaderboard {board?.sample && <span>incl. sample scores</span>}
         </p>
+        {!board && <p className="standings-empty">loading…</p>}
         <ol className="standings">
           {standings.map((r, i) => (
             <li

@@ -5,8 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out",
-    "test:match": "node --experimental-strip-types scripts/check-answers.mts"
+    "start": "next start",
+    "test:match": "node --experimental-strip-types scripts/check-answers.mts",
+    "board": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/board.mts"
   },
   "dependencies": {
     "next": "^16.5.2",

@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Fully static site -> `out/` folder. Deploys to Vercel (or anywhere) with no server.
-  output: "export",
+  // Runs as a normal Next app on Vercel: static pages + the /api leaderboard routes.
   images: { unoptimized: true },
 };
 

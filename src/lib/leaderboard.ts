@@ -1,15 +1,17 @@
-// Leaderboard / current standings.
+// Leaderboard / current standings (client side).
 //
-// For now this is SAMPLE DATA ONLY, so the end screen has something to show.
-// To go live, replace getStandings() (and fill in submitScore()) with calls to a
-// real backend; nothing else in the UI needs to change.
+// Scores live on the server (src/app/api/scores, stored in Upstash Redis on Vercel,
+// a local JSON file in dev). Each device gets a random player id, so a player keeps
+// one row (their best dive) even if they change their name.
 
 const NAME_KEY = "nidion.name";
+const ID_KEY = "nidion.player";
 
 export interface Standing {
   name: string;
   /** Total depth in meters (the game's score). */
   depth: number;
+  id?: string;
 }
 
 export interface StandingRow extends Standing {
@@ -19,28 +21,51 @@ export interface StandingRow extends Standing {
   you: boolean;
 }
 
-/** Placeholder scores (made up) until the shared leaderboard exists. */
-const SAMPLE_STANDINGS: Standing[] = [
-  { name: "Harika", depth: 455 },
-  { name: "Tomas", depth: 410 },
-  { name: "Leila", depth: 365 },
-  { name: "Pranav", depth: 300 },
-  { name: "Natalie", depth: 255 },
-  { name: "Josh", depth: 190 },
-  { name: "Shayan", depth: 120 },
-];
-
-/** True while the board is showing sample data rather than real scores. */
-export const STANDINGS_ARE_SAMPLE = true;
-
-/** Everyone else's best dives. Swap the body for a fetch() when there's a backend. */
-export async function getStandings(): Promise<Standing[]> {
-  return SAMPLE_STANDINGS;
+export interface Board {
+  entries: Standing[];
+  /** True while any made-up sample players are on the board. */
+  sample: boolean;
 }
 
-/** Record this player's finished dive. No-op until there's a backend. */
-export async function submitScore(_entry: Standing): Promise<void> {
-  // e.g. await fetch("/api/scores", { method: "POST", body: JSON.stringify(_entry) });
+/** This device's player id (created once, kept in localStorage). */
+export function playerId(): string {
+  try {
+    let id = localStorage.getItem(ID_KEY);
+    if (!id) {
+      id = (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`).replace(/[^A-Za-z0-9_-]/g, "");
+      localStorage.setItem(ID_KEY, id);
+    }
+    return id;
+  } catch {
+    return "anonymous-device";
+  }
+}
+
+/** Everyone's best dives (top 50), without this device's own row (the end screen adds it live). */
+export async function getStandings(): Promise<Board> {
+  try {
+    const res = await fetch("/api/scores", { cache: "no-store" });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as Board;
+    const me = playerId();
+    return { entries: data.entries.filter((e) => e.id !== me), sample: data.sample };
+  } catch {
+    return { entries: [], sample: false };
+  }
+}
+
+/** Record this player's finished dive (the server keeps their best). */
+export async function submitScore(entry: Standing): Promise<void> {
+  try {
+    await fetch("/api/scores", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: playerId(), name: entry.name, depth: entry.depth }),
+      keepalive: true,
+    });
+  } catch {
+    /* offline: the end screen still shows their score locally */
+  }
 }
 
 /** Slot the player into the board by depth (highest first) and number the rows. */

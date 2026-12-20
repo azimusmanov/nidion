@@ -1095,6 +1095,7 @@ export const PROMPTS: Prompt[] = [
         { text: "Niddle", aliases: ["niddled"] },
         { text: "Nidhi Gritty", aliases: ["nidhi griddy"] },
         { text: "Niddy", aliases: ["nidy"] },
+        { text: "Nitty Gritty", aliases: ["nitty", "nittygritty", "nitty-gritty", "nitty griddy", "nitty gritt"] },
       ]),
       // Too clever
       { text: "Nidhi Blue", tier: "clever", note: "nice" },
@@ -1104,6 +1105,7 @@ export const PROMPTS: Prompt[] = [
         { text: "Nidhism", aliases: ["nidilism"] },
         "Nodhi",
         "Nidslop",
+        { text: "Nidger", aliases: ["nidgers"] },
         "Nidda",
         { text: "P Nidhi", aliases: ["pnidhi"] },
       ]),
@@ -1123,7 +1125,7 @@ export const PROMPTS: Prompt[] = [
     answers: [
       // Common
       ...tier("common", [
-        "bro", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] },
+        "bro", "fairs", "fried", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] },
         { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
         { text: "js", aliases: ["jus", "just"] }, "nah", { text: "tho", aliases: ["though"] }, "r", "w",
         { text: "idk", aliases: ["i dont know", "i don't know"] }, "actually", { text: "rn", aliases: ["right now"] },
@@ -1132,7 +1134,7 @@ export const PROMPTS: Prompt[] = [
       ]),
       // Ball
       ...tier("uncommon", [
-        "bruh", { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
+        "bruh", "it happens", { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
         { text: "lowk", aliases: ["lowkey"] }, "alr", { text: "ig", aliases: ["i guess"] }, "huh",
         { text: "thx", aliases: ["thanks"] }, "ew", "evil", "ts", "holy", "crazy", "ahh", "chill", "sum",
         { text: "shii", aliases: ["shi"] }, { text: "nahh", aliases: ["nahhh"] }, "should I",

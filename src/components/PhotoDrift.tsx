@@ -10,7 +10,7 @@ import { useEffect, useRef } from "react";
 const SPRITES = [
   { src: "/sprites/n01.webp", w: 125, h: 202 },
   { src: "/sprites/n02.webp", w: 115, h: 133 },
-  { src: "/sprites/n04.webp", w: 120, h: 139 },
+  { src: "/sprites/n04.webp", w: 121, h: 139 },
   { src: "/sprites/n05.webp", w: 120, h: 139 },
   { src: "/sprites/n06.webp", w: 120, h: 139 },
   { src: "/sprites/n07.webp", w: 120, h: 139 },

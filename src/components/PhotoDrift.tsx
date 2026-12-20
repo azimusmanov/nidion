@@ -10,7 +10,6 @@ import { useEffect, useRef } from "react";
 const SPRITES = [
   { src: "/sprites/n01.webp", w: 125, h: 202 },
   { src: "/sprites/n02.webp", w: 115, h: 133 },
-  { src: "/sprites/n03.webp", w: 162, h: 155 },
   { src: "/sprites/n04.webp", w: 120, h: 139 },
   { src: "/sprites/n05.webp", w: 120, h: 139 },
   { src: "/sprites/n06.webp", w: 120, h: 139 },
@@ -20,6 +19,11 @@ const SPRITES = [
   { src: "/sprites/n10.webp", w: 120, h: 123 },
   { src: "/sprites/n11.webp", w: 120, h: 139 },
   { src: "/sprites/n12.webp", w: 120, h: 109 },
+  { src: "/sprites/n13.webp", w: 120, h: 139 },
+  { src: "/sprites/n14.webp", w: 120, h: 139 },
+  { src: "/sprites/n15.webp", w: 120, h: 139 },
+  { src: "/sprites/n16.webp", w: 125, h: 202 },
+  { src: "/sprites/n17.webp", w: 191, h: 206 },
 ];
 
 /** UI that the photos must not sit under (so they're always in open space). */

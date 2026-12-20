@@ -2148,3 +2148,103 @@ input {
   0%, 100% { opacity: 0; }
   20%, 80% { opacity: 0.9; }
 }
+
+/* ─── festive love letter: polaroids, washi tape, fairy lights, confetti ─── */
+.secret-card {
+  max-width: 600px;
+  padding-top: 40px;
+}
+.polaroids {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin: 10px 0 14px;
+}
+.polaroid {
+  position: relative;
+  margin: 0;
+  width: clamp(104px, 28vw, 170px);
+  padding: 7px 7px 26px;
+  background: #fff;
+  box-shadow: 0 6px 14px rgba(58, 47, 69, 0.22), 0 1px 0 rgba(58, 47, 69, 0.15);
+  transform: rotate(var(--tilt));
+  transition: transform 0.25s var(--ease-out);
+}
+.polaroid:hover {
+  transform: rotate(0deg) scale(1.04);
+  z-index: 2;
+}
+.polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.washi {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 54px;
+  height: 18px;
+  transform: translateX(-50%) rotate(-3deg);
+  background: repeating-linear-gradient(45deg, rgba(255, 143, 196, 0.75) 0 6px, rgba(255, 210, 230, 0.75) 6px 12px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+.polaroid:nth-child(even) .washi {
+  background: repeating-linear-gradient(45deg, rgba(150, 210, 255, 0.75) 0 6px, rgba(215, 238, 255, 0.75) 6px 12px);
+  transform: translateX(-50%) rotate(4deg);
+}
+.secret-loves-part {
+  display: flex;
+  flex-direction: column;
+}
+
+.fairy-lights {
+  position: absolute;
+  top: 6px;
+  left: 10px;
+  right: 10px;
+  height: 26px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+  /* the wire */
+  background: radial-gradient(120% 60px at 50% -30px, transparent 58%, rgba(58, 47, 69, 0.35) 59%, transparent 61%);
+}
+.fairy-lights span {
+  width: 9px;
+  height: 13px;
+  margin-top: calc(6px + 6px * sin(var(--i) * 1rad));
+  border-radius: 50% 50% 45% 45%;
+  background: hsl(calc(var(--i) * 47deg) 90% 65%);
+  box-shadow: 0 0 8px 2px hsl(calc(var(--i) * 47deg) 90% 70% / 0.8);
+  animation: twinkle 2.4s ease-in-out calc(var(--i) * -0.37s) infinite;
+}
+@keyframes twinkle {
+  50% { opacity: 0.35; box-shadow: none; }
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.confetti span {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 12px;
+  background: hsl(calc(var(--i) * 61deg) 85% 72%);
+  opacity: 0.75;
+  animation: confetti-fall calc(9s + (var(--i) * 0.37s)) linear calc(var(--i) * -0.83s) infinite;
+}
+.confetti span:nth-child(3n) { width: 6px; height: 6px; border-radius: 50%; }
+.confetti span:nth-child(4n) { background: #ffd24a; }
+@keyframes confetti-fall {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(110vh) rotate(540deg); }
+}

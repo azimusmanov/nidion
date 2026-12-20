@@ -346,7 +346,7 @@ export default function Game() {
                 {PROMPTS.length} questions about Nidhi. {GAME.secondsPerPrompt} seconds of air each. One
                 answer per question. <em>The rarer the answer, the deeper you sink.</em>
               </p>
-              <TierLegend />
+              <TierLegend onSecret={() => setSecretOpen(true)} />
               <form
                 className="name-field"
                 onSubmit={(e) => {

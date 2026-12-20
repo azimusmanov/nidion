@@ -116,7 +116,7 @@ function Polaroids({ ids }: { ids: number[] }) {
 const LOVE_BREAKS = [
   [2, 3],
   [4, 5],
-  [6, 7, 9],
+  [6, 7, 17],
 ];
 
 function chunk<T>(list: T[], parts: number): T[][] {
@@ -232,7 +232,7 @@ export function SecretOverlay({ onClose }: { onClose: () => void }) {
           <Confetti />
           <article className="secret-card">
             <FairyLights />
-            <Polaroids ids={[15, 16, 17]} />
+            <Polaroids ids={[15, 16, 9]} />
             <span className="secret-card-cake">
               <PixelSprite sprite={CAKE} scale={4} />
             </span>

@@ -82,6 +82,8 @@ const spot: [string, string, string | null][] = [
   ["groups", "neuqua", "Neuqua Valley (HS)"],
   ["groups", "fresenius", "Fresenius Kabi (internship)"],
   ["spotify", "juice", "Juice WRLD"],
+  ["spotify", "ishowspeed", "IShowSpeed"],
+  ["spotify", "speed", "IShowSpeed"],
   ["classes", "ea", "EA 1 · GEN_ENG 205-1"],
   ["classes", "EA2", "EA 2 · GEN_ENG 205-2"],
   ["classes", "engineering analysis 2", "EA 2 · GEN_ENG 205-2"],

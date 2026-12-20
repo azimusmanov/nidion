@@ -699,7 +699,7 @@ export const PROMPTS: Prompt[] = [
         "Hurricane Wisdom", "Hurts", "Hypnolove", "I DONT KNOW HOW BUT THEY FOUND ME", "I Monster",
         "i smile u smile", "I'm Glad It's You", "Ian McFarland", "Igor Sklyar", "Igorek", "Ikimonogakari",
         "iKON", "iLOVEFRiDAY", "Inkay2x", "Inner Circle", "Interplanetary Criminal", "INTERWORLD", "Into Surf",
-        "Irfane", "Iron Butterfly", "IShowSpeed", "It Looks Sad.", "Ivan Gough", "J Hus", "J.A.C. Redford",
+        "Irfane", "Iron Butterfly", "It Looks Sad.", "Ivan Gough", "J Hus", "J.A.C. Redford",
         "Jack August", "Jack Black", "Jack Dine", "Jack White", "jackzebra", "Jade.", "JaidynAlexis",
         "Jake Pearce", "Jalen Ngonda", "James Brown", "James Brown & The Famous Flames", "James Levine",
         "Jane Krakowski", "Jank", "Janna Friske", "January Thompson", "Jared Dines", "Jasmine Cephas-Jones",
@@ -860,6 +860,7 @@ export const PROMPTS: Prompt[] = [
       // One in a Nidion (secret tier)
       { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "WASTED, GTA LOVE BITCHES WASTEDD" },
       // Too clever
+      { text: "IShowSpeed", aliases: ["speed", "i show speed"], tier: "clever", note: "bruh" },
       { text: "Lucy Bedroque", aliases: ["Bedroque"], tier: "clever", note: "MARRIED TO MY JEWELER" }, // 9 on her playlists
       { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"], tier: "clever", note: "AH YEAAAA" }, // 34
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "clever", note: "idk if I'm on the playlist, but close enough" },

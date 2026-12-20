@@ -20,9 +20,13 @@ export interface Progress {
   revealed: boolean;
   /** The most recent finished dive, to restore the end screen. */
   last: SavedRound[] | null;
+  /** Best depth over every finished dive on this device (posted when answers are revealed). */
+  best: number;
+  /** Finished dives on this device ("tries", shown on the leaderboard). */
+  tries: number;
 }
 
-export const FRESH: Progress = { started: 0, revealed: false, last: null };
+export const FRESH: Progress = { started: 0, revealed: false, last: null, best: 0, tries: 0 };
 
 export function loadProgress(): Progress {
   try {

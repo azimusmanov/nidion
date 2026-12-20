@@ -242,10 +242,21 @@ export default function Game() {
     setPhase("playing");
   }
 
+  /** Seeing the answers ends their dives and posts their best dive (once; extra taps do nothing). */
+  const postedRef = useRef(false);
+  function reveal() {
+    if (progress.revealed || postedRef.current) return;
+    postedRef.current = true;
+    const best = Math.max(progress.best, depth);
+    const tries = Math.max(1, progress.tries);
+    setProgress({ ...progress, revealed: true, best, tries });
+    void submitScore({ name: playerName || "You", depth: best, tries });
+  }
+
   function next() {
     if (index + 1 >= PROMPTS.length) {
-      setProgress({ ...progress, last: serialize(results) });
-      void submitScore({ name: playerName || "You", depth });
+      // nothing is posted yet: the best dive goes on the leaderboard when they reveal answers
+      setProgress({ ...progress, last: serialize(results), best: Math.max(progress.best, depth), tries: progress.tries + 1 });
       unlockSun();
       setPhase("done");
       return;
@@ -455,9 +466,11 @@ export default function Game() {
             results={results}
             name={playerName}
             depth={depth}
+            best={Math.max(progress.best, depth)}
+            tries={Math.max(1, progress.tries)}
             revealed={progress.revealed}
             onReplay={start}
-            onReveal={() => setProgress({ ...progress, revealed: true })}
+            onReveal={reveal}
             onSecret={() => setSecretOpen(true)}
           />
         )}
@@ -470,7 +483,7 @@ export default function Game() {
             title="Dev mode: jump to the end screen with sample answers (resets your replays)"
             onClick={() => {
               const fake = devResults();
-              setProgress({ started: 1, revealed: false, last: serialize(fake) });
+              setProgress({ ...FRESH, started: 1, last: serialize(fake), best: fake.reduce((s, r) => s + r.points, 0), tries: 1 });
               setResults(fake);
               setIndex(PROMPTS.length - 1);
               setPhase("done");
@@ -585,6 +598,8 @@ function Results({
   results,
   name,
   depth,
+  best,
+  tries,
   revealed,
   onReplay,
   onReveal,
@@ -593,6 +608,9 @@ function Results({
   results: RoundResult[];
   name: string;
   depth: number;
+  /** Best dive on this device and how many dives it took (what the leaderboard gets). */
+  best: number;
+  tries: number;
   revealed: boolean;
   onReplay: () => void;
   onReveal: () => void;
@@ -623,7 +641,7 @@ function Results({
   }, []);
   // top 10, plus your own row if you're further down
   const standings = board
-    ? placePlayer(board.entries, { name: name || "You", depth }).filter((r, i) => i < 10 || r.you)
+    ? placePlayer(board.entries, { name: name || "You", depth: best, tries }).filter((r, i) => i < 10 || r.you)
     : [];
 
   function note(v: "copied" | "failed") {
@@ -673,14 +691,14 @@ function Results({
         ) : (
           <>
             <p className="gate-text">
-              <em>See answers</em> shows every possible answer (ends your dives).
+              <em>See answers</em> ends your retries and posts your best dive to the leaderboard.
             </p>
             <div className="gate-actions">
               <button className="btn btn-primary" onClick={onReplay}>
                 Dive again ▼
               </button>
               <button className="btn btn-go" onClick={onReveal}>
-                See answers 🔓
+                See answers & lock in 🔒
               </button>
             </div>
           </>
@@ -772,6 +790,10 @@ function Results({
               >
                 {r.name}
                 {r.you && <em> · you</em>}
+                <small className="standings-tries">
+                  {(r.tries ?? 1) === 1 ? "1 try" : `${r.tries} tries`}
+                  {r.you && !revealed && " · not posted yet"}
+                </small>
               </span>
               <span className="standings-depth">{fmt(r.depth)}m</span>
             </li>

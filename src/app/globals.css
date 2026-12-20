@@ -2248,3 +2248,14 @@ input {
   0% { transform: translateY(0) rotate(0deg); }
   100% { transform: translateY(110vh) rotate(540deg); }
 }
+
+/* tries count on a leaderboard row (display only) */
+.standings-tries {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  opacity: 0.85;
+}

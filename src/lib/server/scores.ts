@@ -22,7 +22,10 @@ export interface Entry {
   depth: number;
   /** ms since epoch of the best dive */
   at: number;
+  /** Times this device posted (one per reveal). */
   plays: number;
+  /** Finished dives the player took, as their device counted them (display only). Old rows: 1. */
+  tries?: number;
   sample?: boolean;
 }
 
@@ -85,7 +88,7 @@ export async function topEntries(limit = 50): Promise<Entry[]> {
 }
 
 /** Save a finished dive. Keeps each player's best depth; always updates their name. */
-export async function submit(input: { id: string; name: string; depth: number }): Promise<Entry> {
+export async function submit(input: { id: string; name: string; depth: number; tries: number }): Promise<Entry> {
   const now = Date.now();
   if (storeKind !== "redis") {
     const all = await readLocal();
@@ -97,6 +100,7 @@ export async function submit(input: { id: string; name: string; depth: number })
       depth: better ? input.depth : prev.depth,
       at: better ? now : prev.at,
       plays: (prev?.plays ?? 0) + 1,
+      tries: Math.max(prev?.tries ?? 1, input.tries),
     };
     all[input.id] = e;
     await writeLocal(all);
@@ -111,6 +115,7 @@ export async function submit(input: { id: string; name: string; depth: number })
     depth: better ? input.depth : prev!.depth,
     at: better ? now : prev!.at,
     plays: (prev?.plays ?? 0) + 1,
+    tries: Math.max(prev?.tries ?? 1, input.tries),
   };
   await redis([
     ["HSET", K.entries, e.id, JSON.stringify(e)],
@@ -122,7 +127,7 @@ export async function submit(input: { id: string; name: string; depth: number })
 /** Add the made-up sample players (safe to run twice). */
 export async function seedSample(): Promise<number> {
   const at = Date.now() - 86_400_000;
-  const entries: Entry[] = SAMPLE_PLAYERS.map((s, i) => ({ id: `sample:${i + 1}`, name: s.name, depth: s.depth, at: at + i, plays: 1, sample: true }));
+  const entries: Entry[] = SAMPLE_PLAYERS.map((s, i) => ({ id: `sample:${i + 1}`, name: s.name, depth: s.depth, at: at + i, plays: 1, tries: s.tries, sample: true }));
   if (storeKind !== "redis") {
     const all = await readLocal();
     for (const e of entries) all[e.id] = e;

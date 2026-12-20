@@ -11,7 +11,7 @@ export async function GET() {
     const entries = await topEntries(50);
     return Response.json(
       {
-        entries: entries.map(({ id, name, depth }) => ({ id, name, depth })),
+        entries: entries.map(({ id, name, depth, tries }) => ({ id, name, depth, tries: tries ?? 1 })),
         sample: entries.some((e) => e.sample),
         store: storeKind,
       },
@@ -24,7 +24,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  let body: { id?: unknown; name?: unknown; depth?: unknown };
+  let body: { id?: unknown; name?: unknown; depth?: unknown; tries?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -36,9 +36,10 @@ export async function POST(req: Request) {
   if (!ID.test(id) || id.startsWith("sample:")) return Response.json({ error: "bad id" }, { status: 400 });
   if (!name) return Response.json({ error: "name required" }, { status: 400 });
   if (!Number.isFinite(depth) || depth < 0 || depth > MAX_DEPTH) return Response.json({ error: "bad depth" }, { status: 400 });
+  const tries = typeof body.tries === "number" && Number.isFinite(body.tries) ? Math.min(999, Math.max(1, Math.round(body.tries))) : 1;
   try {
-    const entry = await submit({ id, name, depth });
-    return Response.json({ entry: { id: entry.id, name: entry.name, depth: entry.depth } });
+    const entry = await submit({ id, name, depth, tries });
+    return Response.json({ entry: { id: entry.id, name: entry.name, depth: entry.depth, tries: entry.tries ?? 1 } });
   } catch (e) {
     console.error(e);
     return Response.json({ error: "leaderboard unavailable" }, { status: 503 });

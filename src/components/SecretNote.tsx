@@ -95,6 +95,57 @@ const DECOR: [Sprite, number, number, number, number][] = [
   [SPARKLE, 28, 82, 2, 0.8],
 ];
 
+// ─── love-letter decorations ─────────────────────────────
+
+/** Framed photos (public/photos/pNN.webp, 480x600), tilted like polaroids with washi tape. */
+function Polaroids({ ids }: { ids: number[] }) {
+  return (
+    <div className="polaroids">
+      {ids.map((n, i) => (
+        <figure key={n} className="polaroid" style={{ ["--tilt" as string]: `${[-5, 4, -2, 6][i % 4]}deg` }}>
+          <span className="washi" aria-hidden />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={`/photos/p${String(n).padStart(2, "0")}.webp`} alt="" loading="lazy" width={480} height={600} />
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+/** Photos tucked between the "I love…" lines. */
+const LOVE_BREAKS = [
+  [2, 3],
+  [4, 5],
+  [6, 7, 17],
+];
+
+function chunk<T>(list: T[], parts: number): T[][] {
+  const size = Math.ceil(list.length / parts);
+  return Array.from({ length: parts }, (_, i) => list.slice(i * size, (i + 1) * size));
+}
+
+/** A string of twinkling fairy lights along the top of the letter. */
+function FairyLights() {
+  return (
+    <div className="fairy-lights" aria-hidden>
+      {Array.from({ length: 14 }, (_, i) => (
+        <span key={i} style={{ ["--i" as string]: i }} />
+      ))}
+    </div>
+  );
+}
+
+/** Slow pastel confetti behind the letter (off with reduced motion). */
+function Confetti() {
+  return (
+    <div className="confetti" aria-hidden>
+      {Array.from({ length: 26 }, (_, i) => (
+        <span key={i} style={{ ["--i" as string]: i, left: `${(i * 37) % 100}%` }} />
+      ))}
+    </div>
+  );
+}
+
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "del", "0", "enter"] as const;
 
 export function SecretOverlay({ onClose }: { onClose: () => void }) {
@@ -177,29 +228,41 @@ export function SecretOverlay({ onClose }: { onClose: () => void }) {
           </div>
         </div>
       ) : (
-        <article className="secret-card">
-          <span className="secret-card-cake">
-            <PixelSprite sprite={CAKE} scale={4} />
-          </span>
-          <p className="secret-text secret-greeting">{SECRET.greeting}</p>
-          <h2 className="secret-title">{SECRET.title}</h2>
-          {SECRET.paragraphs.map((p, i) => (
-            <p key={i} className="secret-text">
-              {p}
-            </p>
-          ))}
-          <ul className="secret-loves">
-            {SECRET.loves.map((l, i) => (
-              <li key={i}>{l}</li>
+        <>
+          <Confetti />
+          <article className="secret-card">
+            <FairyLights />
+            <Polaroids ids={[15, 16, 9]} />
+            <span className="secret-card-cake">
+              <PixelSprite sprite={CAKE} scale={4} />
+            </span>
+            <p className="secret-text secret-greeting">{SECRET.greeting}</p>
+            <h2 className="secret-title">{SECRET.title}</h2>
+            {SECRET.paragraphs.map((p, i) => (
+              <p key={i} className="secret-text">
+                {p}
+              </p>
             ))}
-          </ul>
-          {SECRET.closing.map((p, i) => (
-            <p key={i} className="secret-text">
-              {p}
-            </p>
-          ))}
-          <p className="secret-signoff">{SECRET.signoff}</p>
-        </article>
+            <Polaroids ids={[12, 14, 1]} />
+            {chunk(SECRET.loves, 4).map((part, k, all) => (
+              <div key={k} className="secret-loves-part">
+                <ul className="secret-loves">
+                  {part.map((l, i) => (
+                    <li key={i}>{l}</li>
+                  ))}
+                </ul>
+                {k < all.length - 1 && <Polaroids ids={LOVE_BREAKS[k]} />}
+              </div>
+            ))}
+            {SECRET.closing.map((p, i) => (
+              <p key={i} className="secret-text">
+                {p}
+              </p>
+            ))}
+            <Polaroids ids={[10, 11, 13, 8]} />
+            <p className="secret-signoff">{SECRET.signoff}</p>
+          </article>
+        </>
       )}
     </div>,
     document.body,

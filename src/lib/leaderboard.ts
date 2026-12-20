@@ -12,6 +12,8 @@ export interface Standing {
   /** Total depth in meters (the game's score). */
   depth: number;
   id?: string;
+  /** Finished dives it took (display only; ranking is by depth). */
+  tries?: number;
 }
 
 export interface StandingRow extends Standing {
@@ -60,7 +62,7 @@ export async function submitScore(entry: Standing): Promise<void> {
     await fetch("/api/scores", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: playerId(), name: entry.name, depth: entry.depth }),
+      body: JSON.stringify({ id: playerId(), name: entry.name, depth: entry.depth, tries: entry.tries ?? 1 }),
       keepalive: true,
     });
   } catch {

@@ -59,6 +59,8 @@ const spot: [string, string, string | null][] = [
   // sayings prompt is commented out in prompts.ts
   // ["sayings", "coo-coo cooked", "Coo coo cooked"],
   ["groups", "run club", "Run Club (University)"],
+  ["groups", "track", "Cross Country (HS)"],
+  ["groups", "track and field", "Cross Country (HS)"],
   ["spam", "wanhan", "Wanhan Sun"],
   ["groups", "RAM", "Remote Area Medical (University)"],
   ["groups", "northwestern emergency medical organization", "NEMO (University)"],
@@ -82,6 +84,8 @@ const spot: [string, string, string | null][] = [
   ["groups", "neuqua", "Neuqua Valley (HS)"],
   ["groups", "fresenius", "Fresenius Kabi (internship)"],
   ["spotify", "juice", "Juice WRLD"],
+  ["spotify", "ishowspeed", "IShowSpeed"],
+  ["spotify", "speed", "IShowSpeed"],
   ["classes", "ea", "EA 1 · GEN_ENG 205-1"],
   ["classes", "EA2", "EA 2 · GEN_ENG 205-2"],
   ["classes", "engineering analysis 2", "EA 2 · GEN_ENG 205-2"],
@@ -219,7 +223,10 @@ const spot: [string, string, string | null][] = [
   ["hrchat", "yea", "yea"],
   ["hrchat", "yeaaa", "yeaaa"],
   ["hrchat", "ur", "ur"],
-  ["hrchat", "hello", null],
+  ["hrchat", "hello", "hello"],
+  ["hrchat", "heyy", "hey"],
+  ["hrchat", "hii", "hi"],
+  ["hrchat", "zzzzqq", null],
 ];
 console.log("\nspot checks");
 for (const [id, guess, expected] of spot) {

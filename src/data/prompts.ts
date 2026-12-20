@@ -41,7 +41,7 @@ export const GAME = {
   secondsPerPrompt: 25,
   shareUrl: "", // leave blank to use the current page URL
   /** Shows the DEV button for everyone. Set to false before sending the link out. */
-  devMode: true,
+  devMode: false,
 };
 
 /** Meters gained per tier. A miss or timeout is 0. */
@@ -699,7 +699,7 @@ export const PROMPTS: Prompt[] = [
         "Hurricane Wisdom", "Hurts", "Hypnolove", "I DONT KNOW HOW BUT THEY FOUND ME", "I Monster",
         "i smile u smile", "I'm Glad It's You", "Ian McFarland", "Igor Sklyar", "Igorek", "Ikimonogakari",
         "iKON", "iLOVEFRiDAY", "Inkay2x", "Inner Circle", "Interplanetary Criminal", "INTERWORLD", "Into Surf",
-        "Irfane", "Iron Butterfly", "IShowSpeed", "It Looks Sad.", "Ivan Gough", "J Hus", "J.A.C. Redford",
+        "Irfane", "Iron Butterfly", "It Looks Sad.", "Ivan Gough", "J Hus", "J.A.C. Redford",
         "Jack August", "Jack Black", "Jack Dine", "Jack White", "jackzebra", "Jade.", "JaidynAlexis",
         "Jake Pearce", "Jalen Ngonda", "James Brown", "James Brown & The Famous Flames", "James Levine",
         "Jane Krakowski", "Jank", "Janna Friske", "January Thompson", "Jared Dines", "Jasmine Cephas-Jones",
@@ -860,6 +860,7 @@ export const PROMPTS: Prompt[] = [
       // One in a Nidion (secret tier)
       { text: "Juice WRLD", aliases: ["juice world", "juicewrld", "juice"], tier: "nidion", note: "WASTED, GTA LOVE BITCHES WASTEDD" },
       // Too clever
+      { text: "IShowSpeed", aliases: ["speed", "i show speed"], tier: "clever", note: "bruh" },
       { text: "Lucy Bedroque", aliases: ["Bedroque"], tier: "clever", note: "MARRIED TO MY JEWELER" }, // 9 on her playlists
       { text: "Playboi Carti", aliases: ["Carti", "Playboy Carti"], tier: "clever", note: "AH YEAAAA" }, // 34
       { text: "AzAz", aliases: ["Azim", "Azim Usmanov", "Az"], tier: "clever", note: "idk if I'm on the playlist, but close enough" },
@@ -1061,7 +1062,7 @@ export const PROMPTS: Prompt[] = [
         ]],
         ["Field Museum", "internship", ["field", "women in science intern", "digital learning intern"]],
         ["Endeavor Health", "work", ["endeavor", "patient care technician", "PCT", "evanston hospital", "hospital", "CNA"]],
-        ["Cross Country", "HS", ["XC", "varsity cross country"]],
+        ["Cross Country", "HS", ["XC", "varsity cross country", "track", "track and field", "track & field", "t&f", "tnf"]],
         ["Peter Lab", "research", ["peter"]],
         ["Piano", "HS", ["piano level 12", "ISMTA"]],
       ]),
@@ -1118,12 +1119,12 @@ export const PROMPTS: Prompt[] = [
   {
     // From the last ~2 weeks of the HR chat (~1,300 of her texts). Counts in comments.
     id: "hrchat",
-    question: "Name a word, abbreviation, or phrase Nidhi texts",
-    hint: "said 3+ times",
+    question: "Name a word, abbreviation, or phrase Nidhi often texts",
     answers: [
       // Common
       ...tier("common", [
-        "bro", { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
+        "bro", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] },
+        { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
         { text: "js", aliases: ["jus", "just"] }, "nah", { text: "tho", aliases: ["though"] }, "r", "w",
         { text: "idk", aliases: ["i dont know", "i don't know"] }, "actually", { text: "rn", aliases: ["right now"] },
         "lol", { text: "cuz", aliases: ["cause", "cus"] }, { text: "imma", aliases: ["ima"] }, "okok",

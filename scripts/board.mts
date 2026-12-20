@@ -31,12 +31,12 @@ if (live) {
     console.log(res.status, await res.text());
   }
   const board = (await (await fetch(`${url}/api/scores`)).json()) as {
-    entries: { id: string; name: string; depth: number }[];
+    entries: { id: string; name: string; depth: number; tries?: number }[];
     store: string;
   };
   console.log(`store: ${board.store}`);
   for (const [i, e] of board.entries.entries())
-    console.log(`${String(i + 1).padStart(3)}. ${e.name.padEnd(24)} ${String(e.depth).padStart(4)}m${e.id.startsWith("sample:") ? "  (sample)" : ""}`);
+    console.log(`${String(i + 1).padStart(3)}. ${e.name.padEnd(24)} ${String(e.depth).padStart(4)}m  ${(e.tries ?? 1) === 1 ? "1 try" : `${e.tries} tries`}${e.id.startsWith("sample:") ? "  (sample)" : ""}`);
 } else {
   console.log(`store: ${storeKind}`);
   if (cmd === "seed") console.log(`seeded ${await seedSample()} sample players`);
@@ -46,5 +46,5 @@ if (live) {
     console.log("removed every score");
   }
   for (const [i, e] of (await topEntries(100)).entries())
-    console.log(`${String(i + 1).padStart(3)}. ${e.name.padEnd(24)} ${String(e.depth).padStart(4)}m${e.sample ? "  (sample)" : ""}`);
+    console.log(`${String(i + 1).padStart(3)}. ${e.name.padEnd(24)} ${String(e.depth).padStart(4)}m  ${(e.tries ?? 1) === 1 ? "1 try" : `${e.tries} tries`}${e.sample ? "  (sample)" : ""}`);
 }

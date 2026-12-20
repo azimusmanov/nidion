@@ -57,7 +57,7 @@ export const SECRET = {
     "I love the games that you play and make",
     "I love the way your body looks",
     "I love the food you cook",
-    "I love how you text, and how you give pretty much everything a response. Never feels like",
+    "I love how you text, and how you give pretty much everything a response.",
     "I love the way you tease me",
     "I love how you always make me feel included (except that time u dragged me and Reid to Harika’s for the first time, I felt like a bot lol but it happens)",
     "I love your tiger tattoo, honestly perfect tattoo fr",

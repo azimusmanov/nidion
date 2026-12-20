@@ -16,6 +16,7 @@ import {
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
 import { SecretOverlay } from "./SecretNote";
+import PhotoDrift from "./PhotoDrift";
 import {
   FRESH,
   devEnabled,
@@ -267,6 +268,7 @@ export default function Game() {
         pulse={pulse}
         // the sun is no longer the key; the Rare heart in the end screen's tier legend is
       />
+      {phase === "done" && surfaced && <PhotoDrift />}
       {secretOpen && <SecretOverlay onClose={() => setSecretOpen(false)} />}
 
       {phase !== "intro" && (

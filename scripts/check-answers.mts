@@ -59,6 +59,8 @@ const spot: [string, string, string | null][] = [
   // sayings prompt is commented out in prompts.ts
   // ["sayings", "coo-coo cooked", "Coo coo cooked"],
   ["groups", "run club", "Run Club (University)"],
+  ["groups", "track", "Cross Country (HS)"],
+  ["groups", "track and field", "Cross Country (HS)"],
   ["spam", "wanhan", "Wanhan Sun"],
   ["groups", "RAM", "Remote Area Medical (University)"],
   ["groups", "northwestern emergency medical organization", "NEMO (University)"],

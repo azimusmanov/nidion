@@ -41,7 +41,7 @@ export const GAME = {
   secondsPerPrompt: 25,
   shareUrl: "", // leave blank to use the current page URL
   /** Shows the DEV button for everyone. Set to false before sending the link out. */
-  devMode: true,
+  devMode: false,
 };
 
 /** Meters gained per tier. A miss or timeout is 0. */
@@ -1062,7 +1062,7 @@ export const PROMPTS: Prompt[] = [
         ]],
         ["Field Museum", "internship", ["field", "women in science intern", "digital learning intern"]],
         ["Endeavor Health", "work", ["endeavor", "patient care technician", "PCT", "evanston hospital", "hospital", "CNA"]],
-        ["Cross Country", "HS", ["XC", "varsity cross country"]],
+        ["Cross Country", "HS", ["XC", "varsity cross country", "track", "track and field", "track & field", "t&f", "tnf"]],
         ["Peter Lab", "research", ["peter"]],
         ["Piano", "HS", ["piano level 12", "ISMTA"]],
       ]),
@@ -1120,11 +1120,11 @@ export const PROMPTS: Prompt[] = [
     // From the last ~2 weeks of the HR chat (~1,300 of her texts). Counts in comments.
     id: "hrchat",
     question: "Name a word, abbreviation, or phrase Nidhi often texts",
-    hint: "said 3+ times",
     answers: [
       // Common
       ...tier("common", [
-        "bro", { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
+        "bro", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] },
+        { text: "ur", aliases: ["your", "you're", "youre"] }, { text: "yea", aliases: ["yeah"] },
         { text: "js", aliases: ["jus", "just"] }, "nah", { text: "tho", aliases: ["though"] }, "r", "w",
         { text: "idk", aliases: ["i dont know", "i don't know"] }, "actually", { text: "rn", aliases: ["right now"] },
         "lol", { text: "cuz", aliases: ["cause", "cus"] }, { text: "imma", aliases: ["ima"] }, "okok",
@@ -1132,7 +1132,7 @@ export const PROMPTS: Prompt[] = [
       ]),
       // Ball
       ...tier("uncommon", [
-        "bruh", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] }, { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
+        "bruh", { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
         { text: "lowk", aliases: ["lowkey"] }, "alr", { text: "ig", aliases: ["i guess"] }, "huh",
         { text: "thx", aliases: ["thanks"] }, "ew", "evil", "ts", "holy", "crazy", "ahh", "chill", "sum",
         { text: "shii", aliases: ["shi"] }, { text: "nahh", aliases: ["nahhh"] }, "should I",

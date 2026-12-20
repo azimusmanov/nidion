@@ -2268,3 +2268,11 @@ input {
   outline: 2px dashed var(--gold);
   outline-offset: 3px;
 }
+
+/* the gate buttons can wrap to two/three lines on phones without clipping */
+.gate .btn {
+  height: auto;
+  min-height: 52px;
+  line-height: 1.6;
+  padding: 10px 8px;
+}

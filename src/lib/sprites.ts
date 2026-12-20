@@ -146,23 +146,23 @@ export const DIVER: Sprite = {
 
 /** Rare tier: 🫀. */
 export const HEART: Sprite = {
+  // anatomical heart (🫀), drawn in the same style as the other tier icons:
+  // one dark outline, a main fill, one accent shade, 14px wide
   rows: [
-    "...aa.vv.aa...",
-    "...aa.vv.aa...",
-    "...aaAvvAaa...",
-    "..rRRRRRRRRr..",
-    ".rRRhRRRRRRRr.",
-    ".rRhRRRRRdRRr.",
-    "rRRRRRRRdRRRRr",
-    "rRRRRRRdRRRRRr",
-    ".rRRRRRdRRRRr.",
-    ".rRRRRRRdRRr..",
-    "..rRRRRRRRr...",
-    "...rRRRRRr....",
-    "....rRRRr.....",
-    ".....rRr......",
+    "....ob..bo....",
+    "....ob..bo....",
+    "..oooRRRRooo..",
+    ".oRRhRRRRRRRo.",
+    "oRRhRRRRRRdRRo",
+    "oRRRRRRRRdRRRo",
+    "oRRRRRRRdRRRRo",
+    ".oRRRRRdRRRRo.",
+    "..oRRRRRdRRo..",
+    "...oRRRRRRo...",
+    ".....oRRo.....",
+    "......oo......",
   ],
-  colors: { a: "#e86a6a", A: "#c94a4a", v: "#6a7fd8", R: "#d9363e", r: "#8e1a24", h: "#ff9a9a", d: "#a82430" },
+  colors: { o: "#8e1a24", R: "#ff5a64", d: "#c22f3a", h: "#ffb3b8", b: "#6a7fd8" },
 };
 
 /** Deep Cut tier: 🫐, the blue nut. */

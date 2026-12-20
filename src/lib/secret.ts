@@ -23,8 +23,8 @@ export const SECRET = {
   title: "Happy 20th Birthday! 🎂🎉",
   /** Paragraphs before the list. */
   paragraphs: [
-    "I’m not too good at writing letters, but I’ll try my best. I figured some of my thoughts here would be worth more than whatever Blob could cook up, even if it's not as good hehe.",
-    "Thank you for all the joy and energy that you bring into everybody’s life. You light up everyone's day, and put countless smiles on the people who are lucky enough to be in your presence. The silly jokes you say, the swaggy pictures you take, and the general aura that you bring to a hangout is something truly one in a million, and I can’t live without it."
+    "I’m not too good at writing letters, but I’ll try my best. I figured that putting some of my messy thoughts here would be worth more than whatever Blob could cook up, even if it's not as good hehe.",
+    "Thank you for all the joy and energy that you bring into everybody’s life. You light up everyone's day, and put countless smiles on the people who are lucky enough to be in your presence. The silly jokes you say, the swaggy pictures you take, and the general aura that you bring to a hangout is something truly one in a million, and we’re all so lucky to have you in our lives"
   ],
   /** One line each. */
   loves: [
@@ -93,7 +93,7 @@ export const SECRET = {
   /** Paragraphs after the list. */
   closing: [
     "And I love gooning with you 😛",
-    "I love love loveeee you, it's us forever. No matter what we go through, I’m sure we can figure it out. I’m your biggest fan, I’ll always support you, and comfort you and help you with whatever you need. May your 20s be filled with love, joy, and hella med school and clinical experience and traveling and everything else thats good and pure yayayayay."
+    "I love love loveeee you, it's us forever. No matter what we go through, I’m sure we can figure it out. I’m your biggest fan, I’ll always support you, and comfort you and help you with whatever you need. May your 20s be filled with love, joy, and hella med school and clinical experience and traveling and everything else thats good and pure yayayayaya"
   ],
   signoff: "- Azim",
 };

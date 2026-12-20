@@ -2079,8 +2079,7 @@ input {
   border: 0;
   background: transparent;
   cursor: pointer;
-  min-width: 44px; /* phone-sized tap target */
-  min-height: 44px;
+  /* same box as the other legend icons; a larger invisible tap area comes from ::before */
   justify-content: center;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
@@ -2258,4 +2257,14 @@ input {
   letter-spacing: 0.08em;
   color: var(--muted);
   opacity: 0.85;
+}
+
+.legend-secret::before {
+  content: "";
+  position: absolute;
+  inset: -10px -8px;
+}
+.legend-secret:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 3px;
 }

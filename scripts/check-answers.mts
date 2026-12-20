@@ -221,7 +221,10 @@ const spot: [string, string, string | null][] = [
   ["hrchat", "yea", "yea"],
   ["hrchat", "yeaaa", "yeaaa"],
   ["hrchat", "ur", "ur"],
-  ["hrchat", "hello", null],
+  ["hrchat", "hello", "hello"],
+  ["hrchat", "heyy", "hey"],
+  ["hrchat", "hii", "hi"],
+  ["hrchat", "zzzzqq", null],
 ];
 console.log("\nspot checks");
 for (const [id, guess, expected] of spot) {

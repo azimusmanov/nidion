@@ -1119,7 +1119,7 @@ export const PROMPTS: Prompt[] = [
   {
     // From the last ~2 weeks of the HR chat (~1,300 of her texts). Counts in comments.
     id: "hrchat",
-    question: "Name a word, abbreviation, or phrase Nidhi texts",
+    question: "Name a word, abbreviation, or phrase Nidhi often texts",
     hint: "said 3+ times",
     answers: [
       // Common
@@ -1132,7 +1132,7 @@ export const PROMPTS: Prompt[] = [
       ]),
       // Ball
       ...tier("uncommon", [
-        "bruh", { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
+        "bruh", { text: "hi", aliases: ["hii", "hiii"] }, { text: "hey", aliases: ["heyy", "heyyy"] }, { text: "hello", aliases: ["helloo", "hellooo"] }, { text: "oh", aliases: ["ohh", "ohhh", "ohhhh"] }, { text: "woa", aliases: ["woah", "whoa", "woaa", "woahh", "whoaa"] }, { text: "pls", aliases: ["please", "plz"] }, { text: "bc", aliases: ["because"] },
         { text: "lowk", aliases: ["lowkey"] }, "alr", { text: "ig", aliases: ["i guess"] }, "huh",
         { text: "thx", aliases: ["thanks"] }, "ew", "evil", "ts", "holy", "crazy", "ahh", "chill", "sum",
         { text: "shii", aliases: ["shi"] }, { text: "nahh", aliases: ["nahhh"] }, "should I",

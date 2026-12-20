@@ -12,6 +12,7 @@ import {
   placePlayer,
   saveName,
   submitScore,
+  logDive,
   type Board,
 } from "@/lib/leaderboard";
 import Scene from "./Scene";
@@ -63,6 +64,9 @@ export default function Game() {
   const [msLeft, setMsLeft] = useState(TOTAL_MS);
   const lockRef = useRef(false); // prevents double-finish (Enter + timer firing together)
   const missesRef = useRef(0);
+  /** Every guess typed this round (for the private answer log). */
+  const guessesRef = useRef<string[]>([]);
+  const roundGuessesRef = useRef<string[][]>([]);
   const lastGuessRef = useRef("");
   const inputRef = useRef<HTMLInputElement>(null);
   const [progress, setProgressState] = useState<Progress>(FRESH);
@@ -143,10 +147,14 @@ export default function Game() {
   const finish = useCallback((text: string, answer: Answer | null) => {
     if (lockRef.current) return;
     lockRef.current = true;
-    setResults((r) => [
+    const typed = [...guessesRef.current, ...(answer ? [text.trim()] : [])];
+    setResults((r) => {
+      roundGuessesRef.current[r.length] = typed;
+      return [
       ...r,
       { input: text.trim(), answer, points: answer ? TIERS[answer.tier].points : 0, misses: missesRef.current },
-    ]);
+      ];
+    });
     setPhase("reveal");
   }, []);
 
@@ -158,6 +166,7 @@ export default function Game() {
     // swap in the real answer and ask them to submit again.
     if (match && normalize(text) !== normalize(match.answer.text)) {
       lastGuessRef.current = text.trim();
+      guessesRef.current.push(text.trim());
       setFeedback(null);
       setSuggest({ from: text.trim(), to: match.answer.text });
       setInput(match.answer.text);
@@ -170,6 +179,7 @@ export default function Game() {
     }
     setSuggest(null);
     missesRef.current++;
+    guessesRef.current.push(text.trim());
     lastGuessRef.current = text.trim();
     setFeedback(`“${text.trim()}”: no match. try again`);
     const el = inputRef.current;
@@ -185,6 +195,7 @@ export default function Game() {
     if (phase !== "playing") return;
     lockRef.current = false;
     missesRef.current = 0;
+    guessesRef.current = [];
     lastGuessRef.current = "";
     setFeedback(null);
     setSuggest(null);
@@ -236,6 +247,7 @@ export default function Game() {
     saveName(playerName);
     setProgress({ ...progress, started: progress.started + 1 });
     deadlineRef.current = null;
+    roundGuessesRef.current = [];
     setResults([]);
     setIndex(0);
     setInput("");
@@ -257,6 +269,21 @@ export default function Game() {
     if (index + 1 >= PROMPTS.length) {
       // nothing is posted yet: the best dive goes on the leaderboard when they reveal answers
       setProgress({ ...progress, last: serialize(results), best: Math.max(progress.best, depth), tries: progress.tries + 1 });
+      logDive({
+        name: playerName,
+        tryNo: progress.tries + 1,
+        depth,
+        rounds: results.map((r, i) => ({
+          id: PROMPTS[i].id,
+          question: PROMPTS[i].question,
+          input: r.input,
+          guesses: roundGuessesRef.current[i] ?? [],
+          answer: r.answer?.text ?? null,
+          tier: r.answer?.tier ?? null,
+          points: r.points,
+          misses: r.misses,
+        })),
+      });
       unlockSun();
       setPhase("done");
       return;

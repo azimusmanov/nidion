@@ -38,7 +38,7 @@ export const storeKind: "redis" | "file" | "memory" = REST_URL && REST_TOKEN ? "
 // ─── Redis over REST ───────────────────────────────────────
 
 type Cmd = (string | number)[];
-async function redis<T = unknown>(cmds: Cmd[]): Promise<T[]> {
+export async function redis<T = unknown>(cmds: Cmd[]): Promise<T[]> {
   const res = await fetch(`${REST_URL}/pipeline`, {
     method: "POST",
     headers: { Authorization: `Bearer ${REST_TOKEN}`, "Content-Type": "application/json" },

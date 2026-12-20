@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "test:match": "node --experimental-strip-types scripts/check-answers.mts",
-    "board": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/board.mts"
+    "board": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/board.mts",
+    "answers": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/answers.mts"
   },
   "dependencies": {
     "next": "^16.5.2",

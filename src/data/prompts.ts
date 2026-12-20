@@ -58,7 +58,7 @@ export const MISS_EMOJI = "⬛";
 
 /** What "Copy result" puts on the clipboard. */
 export const shareText = (score: number, grid: string) =>
-  `Nidion 🎂\n${score}\n\n${grid}\n\n🎉 Happy 20th Birthday Nidhi! 🎉`;
+  `Nidion 🎂\n${score}\n\n${grid}\n\n🎉 Happy 20th Birthday Nidhi! 🎉\nhttps://nidion.azimusmanov.com`;
 
 // ─── people lists ───────────────────────────────────────────
 //

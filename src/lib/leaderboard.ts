@@ -56,6 +56,20 @@ export async function getStandings(): Promise<Board> {
   }
 }
 
+/** Private answer log for Azim: fire-and-forget, never throws, never blocks the game. */
+export function logDive(payload: Record<string, unknown>): void {
+  try {
+    void fetch("/api/answers", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ...payload, player: playerId() }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* ignore */
+  }
+}
+
 /** Record this player's finished dive (the server keeps their best). */
 export async function submitScore(entry: Standing): Promise<void> {
   try {

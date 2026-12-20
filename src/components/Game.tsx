@@ -267,8 +267,11 @@ export default function Game() {
 
   function next() {
     if (index + 1 >= PROMPTS.length) {
-      // nothing is posted yet: the best dive goes on the leaderboard when they reveal answers
-      setProgress({ ...progress, last: serialize(results), best: Math.max(progress.best, depth), tries: progress.tries + 1 });
+      // every finished dive posts this device's best so far (the server only ever raises it)
+      const best = Math.max(progress.best, depth);
+      const tries = progress.tries + 1;
+      setProgress({ ...progress, last: serialize(results), best, tries });
+      if (playerName) void submitScore({ name: playerName, depth: best, tries });
       logDive({
         name: playerName,
         tryNo: progress.tries + 1,
@@ -718,7 +721,7 @@ function Results({
         ) : (
           <>
             <p className="gate-text">
-              <em>See answers</em> ends your retries and posts your best dive to the leaderboard.
+              Your best dive is on the leaderboard. <em>See answers</em> ends your retries.
             </p>
             <div className="gate-actions">
               <button className="btn btn-primary" onClick={onReplay}>
@@ -819,7 +822,6 @@ function Results({
                 {r.you && <em> · you</em>}
                 <small className="standings-tries">
                   {(r.tries ?? 1) === 1 ? "1 try" : `${r.tries} tries`}
-                  {r.you && !revealed && " · not posted yet"}
                 </small>
               </span>
               <span className="standings-depth">{fmt(r.depth)}m</span>

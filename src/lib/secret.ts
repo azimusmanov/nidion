@@ -79,6 +79,7 @@ export const SECRET = {
     "I love the way you use blob to make our lives easier",
     "I love it when you stick your tongue out and go “mm?”",
     "I love all the gifts you get me",
+    "I love how much time and care you put into my birthday gifts",
     "I love how sad and concerned you get when you see I’m sad about something",
     "I love how open and accepting you are of most people",
     "I love the picture that you drew for me (still waiting on the note!)",

@@ -1169,7 +1169,7 @@ export const PROMPTS: Prompt[] = [
       // Common
       common: ["Azim Usmanov", "Tomas Castillo", "Leila Nehra", "Natalie Vanegas", "Harika Nareddy", { name: "Pranav Neupane", aliases: ["Pranav Neuprane"] }],
       uncommon: [
-        "Josh Lim", "Shayan Shabani",
+        "Josh Lim",
         { name: "Siddharth Agrawal", aliases: ["Syd", "Sid", "Sidd", "Siddarth", "Sidharth", "Siddharth Agarwal"] },
         "Ali", "Phillip Jenouri",
         { name: "Reid Strickland", aliases: ["Reed", "Read", "Reed Strickland", "Read Strickland"] },
@@ -1177,7 +1177,7 @@ export const PROMPTS: Prompt[] = [
         "Ethan Weingust", "Wanhan Sun", "Arjun Cherukuri", "Jamie Obala",
       ],
       rare: [
-        "Henry Peifer", "Tate Darin", "Avantika Singh", "Cheryl Zeng",
+        "Shayan Shabani", "Henry Peifer", "Tate Darin", "Avantika Singh", "Cheryl Zeng",
         { name: "Christian Edwards", aliases: ["Christian", "Christian N word", "Edwards", "Neisler", "Christian Neisler"] }, "Mattia", "Simran",
         "Selina", "Brian Li", "Pranith Reddy", "Jaden Hietala", "Nathan Miller", "Charlie Liu",
         "Sean Qin", "Jovana", "Rohit Seshadri", { name: "Nathan R", aliases: ["Brick"] }, "Manash Dugar", "Alberto",
